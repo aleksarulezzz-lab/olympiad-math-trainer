@@ -20,8 +20,25 @@ const DOC_VER='2026-11-17';
 const MAX_CHILDREN=5;
 const AVATARS=['🚀','🦁','🦊','🦉','⭐','🐱','🤖','🦄','🐬','🐼'];
 const EMAIL_RE=/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+const PROD_API='https://d5d0d97jep1e65l7t891.c9rejyzt.apigw.yandexcloud.net/api';
+const ERR_MSG={
+  email_invalid:'Введите корректный email.',
+  password_weak:'Пароль должен быть не короче 8 символов.',
+  adult_required:'По закону 152-ФЗ регистрировать кабинет может только родитель (18+).',
+  consent_required:'Нужно согласие на обработку персональных данных.',
+  offer_required:'Нужно принять условия оферты.',
+  email_taken:'Этот email уже зарегистрирован. Переключитесь на вкладку «Вход».',
+  wrong_credentials:'Неверный email или пароль.',
+  too_many_attempts:'Слишком много неверных попыток. Подождите 15 минут и попробуйте снова.',
+  too_many_children:'Можно добавить не больше 5 профилей детей.',
+  no_session:'Сессия истекла — пожалуйста, войдите снова.'
+};
 
-function apiBase(){return String(global.ZV_API_URL||'').replace(/\/+$/,'')}
+function apiBase(){
+  if(global.ZV_API_URL)return String(global.ZV_API_URL).replace(/\/+$/,'');
+  try{if(global.location&&global.location.origin==='https://aleksarulezzz.ru')return PROD_API}catch(e){}
+  return '';
+}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')||{users:{},session:null}}catch(e){return {users:{},session:null}}}
 function save(db){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 function rid(n=8){let s='';for(let i=0;i<n;i++)s+=Math.floor(Math.random()*36).toString(36);return s+Date.now().toString(36).slice(-4)}
@@ -46,8 +63,18 @@ async function apiCall(method,path,body,token){
   if(token)headers['Authorization']='Bearer '+token;
   const res=await fetch(base+path,{method,headers,body:body?JSON.stringify(body):undefined});
   const data=await res.json().catch(()=>({}));
-  if(!res.ok)throw new Error(data.error||'api_error');
+  if(!res.ok)throw new Error(ERR_MSG[data.error]||data.error||'Ошибка связи с сервером. Попробуйте ещё раз.');
   return data;
+}
+
+async function pullChildProgress(childId,token){
+  if(!childId||!token||!apiBase())return;
+  try{
+    const r=await apiCall('GET','/progress/'+childId,null,token);
+    if(r&&r.progress&&r.progress.math&&r.progress.math.data){
+      localStorage.setItem('ol5progress_'+childId,JSON.stringify(r.progress.math.data));
+    }
+  }catch(e){}
 }
 
 function getSession(){
@@ -95,10 +122,10 @@ async function register({email,password,adult,consentPd,acceptOffer,marketing}){
   if(consentPd!==true)throw new Error('Нужно согласие на обработку персональных данных.');
   if(acceptOffer!==true)throw new Error('Нужно принять условия оферты.');
 
-  let token=null;
+  let token=null,cloudUser=null;
   if(apiBase()){
     const r=await apiCall('POST','/register',{email,password,adult:true,consentPd:true,acceptOffer:true,marketing:!!marketing});
-    token=r.token;
+    token=r.token;cloudUser=r.user;
   }
   const db=load();
   if(!apiBase()&&db.users[email])throw new Error('Этот email уже зарегистрирован. Попробуйте войти.');
@@ -110,7 +137,7 @@ async function register({email,password,adult,consentPd,acceptOffer,marketing}){
   ];
   if(marketing)consents.push({kind:'marketing',version:DOC_VER,ts:t});
   db.users[email]={
-    uid:rid(10),email,salt,pwHash,createdAt:t,marketing:!!marketing,
+    uid:(cloudUser&&cloudUser.id)||rid(10),email,salt,pwHash,createdAt:(cloudUser&&cloudUser.createdAt)||t,marketing:!!marketing,
     consents,children:[]
   };
   db.session={email,token,activeChildId:null};
@@ -125,20 +152,22 @@ async function login({email,password}){
   if(apiBase()){
     const r=await apiCall('POST','/login',{email,password});
     token=r.token;
+    const me=await apiCall('GET','/me',null,token);
+    const db=load();
+    db.users[email]={uid:me.user.id,email,createdAt:me.user.createdAt,marketing:!!me.user.marketing,consents:[],children:me.children||[]};
+    const firstChild=(me.children||[])[0]||null;
+    db.session={email,token,activeChildId:firstChild?firstChild.childId:null};
+    save(db);
+    for(const c of (me.children||[]))await pullChildProgress(c.childId,token);
+    if(firstChild)applyChildToTrainer(firstChild);
+    return getSession();
   }
   const db=load();
   const u=db.users[email];
-  if(!u){
-    if(token){
-      // Синхронизируем с облаком
-      const me=await apiCall('GET','/me',null,token);
-      db.users[email]={uid:me.user.id,email,createdAt:me.user.createdAt,marketing:!!me.user.marketing,consents:[],children:me.children||[]};
-    }else throw new Error('Неверный email или пароль.');
-  }else if(!apiBase()){
-    const h=await hashPw(String(password||''),u.salt);
-    if(h!==u.pwHash)throw new Error('Неверный email или пароль.');
-  }
-  const firstChild=(db.users[email].children||[])[0];
+  if(!u)throw new Error('Неверный email или пароль.');
+  const h=await hashPw(String(password||''),u.salt);
+  if(h!==u.pwHash)throw new Error('Неверный email или пароль.');
+  const firstChild=(u.children||[])[0];
   db.session={email,token,activeChildId:firstChild?firstChild.childId:null};
   save(db);
   if(firstChild)applyChildToTrainer(firstChild);
