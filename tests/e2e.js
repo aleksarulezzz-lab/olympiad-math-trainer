@@ -9,7 +9,7 @@ let failed=0,passed=0;
 function ok(cond,msg){if(cond){passed++;console.log('  ✓',msg)}else{failed++;console.log('  ✗',msg)}}
 
 (async()=>{
-  const browser=await chromium.launch();
+  const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{});
   const page=await browser.newPage({viewport:{width:1100,height:900}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const dialogs=[];let dialogAnswer=true;
@@ -411,6 +411,35 @@ function ok(cond,msg){if(cond){passed++;console.log('  ✓',msg)}else{failed++;c
     await pg.click('#v30TrackBar [data-v30="alarm"]');await pg.clock.runFor(100);await pg.click('#v30AlStart');await pg.clock.runFor(1200);
     await pg.click('#v30AlarmPill');await pg.clock.runFor(100);await pg.click('#v30AlStop');await pg.clock.runFor(100);
     ok((await pg.textContent('#v30AlarmTitle')).includes('Занятие закончено')&&(await pg.evaluate(()=>window.getP().v30.alarms[0].early)),'занятие можно закончить досрочно');
+    await pg.click('#v30Modal [data-close]');await pg.clock.runFor(100);
+
+    console.log('15. V35: пауза будильника и Тренировка дня с генератором');
+    // пауза будильника: время не идёт на паузе, после снятия паузы — продолжает идти
+    await pg.click('#v30TrackBar [data-v30="alarm"]');await pg.clock.runFor(100);await pg.click('#v30AlStart');await pg.clock.runFor(5000);
+    await pg.click('#v30AlarmPill');await pg.clock.runFor(100);
+    await pg.click('#v30AlPause');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v30AlarmPill')).includes('пауза'),'пилюля показывает статус паузы');
+    const pausedTxt1=await pg.textContent('#v30AlarmPill');
+    await pg.clock.runFor(120000); // прошло 2 минуты на паузе — время не должно сдвинуться и будильник не звонит
+    const pausedTxt2=await pg.textContent('#v30AlarmPill');
+    ok(pausedTxt1===pausedTxt2&&!(await vis('#v30Modal .v30alarmsum')),'на паузе таймер стоит на месте и не звонит');
+    await pg.click('#v30AlResume');await pg.clock.runFor(2000);
+    ok(!(await pg.textContent('#v30AlarmPill')).includes('пауза'),'после снятия паузы таймер продолжает идти');
+    await pg.click('#v30AlarmPill');await pg.clock.runFor(100);await pg.click('#v30AlStop');await pg.clock.runFor(100);
+    await pg.click('#v30Modal [data-close]');await pg.clock.runFor(100);
+
+    // Тренировка дня: 9 сгенерированных задач + восстановление после перезагрузки
+    await pg.click('#tabAdaptive');await pg.clock.runFor(150);
+    ok(await vis('#v35DailyCard [data-v30="daily"]'),'в тренере есть карточка «Тренировка дня»');
+    await pg.click('#v35DailyCard [data-v30="daily"]');await pg.clock.runFor(200);
+    const dailyCount=await pg.$$eval('#v30Tasks .task',x=>x.length);
+    ok(dailyCount===9,'Тренировка дня запускает 9 сгенерированных задач (получено '+dailyCount+')');
+    const dailyHasStar=await pg.$$eval('#v30Tasks .v35star',x=>x.length>0);
+    ok(dailyHasStar,'в Тренировке дня есть олимпиадная задача «на вырост»');
+    await pg.reload();await pg.clock.runFor(800);
+    await pg.click('#tabAdaptive');await pg.clock.runFor(150);
+    await pg.click('#v30Trainer [data-v30="resume"]');await pg.clock.runFor(200);
+    ok((await pg.$$eval('#v30Tasks .task',x=>x.length))===9,'сгенерированные задачи Тренировки дня восстанавливаются после перезагрузки');
     await pg.close();
   }
 

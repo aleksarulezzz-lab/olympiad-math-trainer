@@ -1,10 +1,10 @@
 {
   "name": "olympiad-math-trainer",
-  "version": "34.0.0",
+  "version": "35.0.0",
   "private": true,
-  "description": "Олимпиадный тренажёр по математике для 5 класса (один HTML-файл)",
+  "description": "Олимпиадный тренажёр по математике для 5 класса (Виленкин + Олимпиада, генераторы задач)",
   "scripts": {
-    "test": "node tests/bank-check.js && node tests/e2e.js"
+    "test": "node tests/bank-check.js && node tests/v35-check.js && node tests/e2e.js"
   },
   "devDependencies": {
     "playwright": "^1.56.1"
