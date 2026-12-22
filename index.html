@@ -2305,6 +2305,19 @@ body.v30hasPill{padding-bottom:64px}
 .v35mastery{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155}
 .v35mastery.m3,.v35mastery.m4{background:#dcfce7;color:#166534}
 .v35mastery.due{background:#fef3c7;color:#92400e}
+.v35tutbtn{background:#eef2ff;border-color:#818cf8;color:#312e81;font-weight:700}
+.v35tutor{margin:10px 0;padding:12px 14px;background:#f8fafc;border:2px solid #a5b4fc;border-radius:14px}
+.v35tuthead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;color:#312e81}
+.v35tutlog{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.v35msg{padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.45;max-width:92%}
+.v35msg.tutor{background:#eef2ff;color:#1e1b4b;align-self:flex-start;border-bottom-left-radius:4px}
+.v35msg.kid{background:#e0f2fe;color:#0c4a6e;align-self:flex-end;border-bottom-right-radius:4px}
+.v35excard{margin-top:8px;padding:10px 12px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;color:#1e293b}
+.v35excard ol{margin:6px 0 6px 18px;padding:0}
+.v35tutrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.v35tutrow input{flex:1;min-width:180px;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px}
+.v35explainbox{margin-top:10px;padding:10px 12px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px}
+.v35explainbox p{margin:0 0 8px;font-size:14px}
 </style>
 <script id="v30-bank">
 /* ============================================================
@@ -3477,6 +3490,7 @@ Q('NG10','s_neg',3,'Цепочка знаков','Вычислите: (−2) · 
 })();
 </script>
 <script src="v35-generators.js"></script>
+<script src="v35-tutor.js"></script>
 <script id="v30-engine">
 /* ============================================================
    V30 — ЕДИНЫЙ ДВИЖОК ОБУЧЕНИЯ
@@ -3496,6 +3510,7 @@ if(window.__V30Ready)return;window.__V30Ready=true;
 
 /* ---------- данные ---------- */
 const GEN=window.V35_GEN||null;
+const TUTOR=window.V35_TUTOR||null;
 const SKILLS=window.V30_SKILLS||[];
 const SK=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
 const DIFF={1:'лёгкая',2:'средняя',3:'повышенная',4:'олимпиадная'};
@@ -4060,6 +4075,7 @@ function renderSession(){
     const r=$('v30r'+i);if(r){r.value=(S.notes&&S.notes[i])||'';r.addEventListener('input',persistSoon)}
     const c=$('v30c'+i);if(c)c.onclick=()=>checkTask(i);
     w.querySelectorAll(`[data-v30hint="${i}"]`).forEach(b=>b.onclick=()=>showHint(i,+b.dataset.n));
+    w.querySelectorAll(`[data-v35tutor="${i}"]`).forEach(b=>b.onclick=()=>openTutor(i));
     const so=$('v30s'+i);if(so)so.onclick=()=>revealSolution(i);
     restoreTaskState(t,i);
   });
@@ -4088,8 +4104,8 @@ function taskHtml(t,i){
   const widget=answerWidget(t,i);
   if(isOl||isDiag)return `<article class="task" id="v30t${i}">${head}${isOl?`<textarea class="answer v30draft" id="v30r${i}" placeholder="Черновик рассуждения (необязательно)"></textarea>`:''}<div class="answer-row">${widget}</div><div id="v30f${i}" class="v30saved"></div></article>`;
   return `<article class="task" id="v30t${i}">${head}<div class="answer-row v30ansrow">${widget}<button class="check" id="v30c${i}">Проверить</button></div>
-  <div class="hintbtns"><button class="hintbtn" data-v30hint="${i}" data-n="1">💡 Подсказка 1</button><button class="hintbtn" data-v30hint="${i}" data-n="2" disabled>💡 Подсказка 2</button><button class="hintbtn" data-v30hint="${i}" data-n="3" disabled>🧭 Следующий шаг</button><button class="hintbtn v30solbtn hidden" id="v30s${i}">📖 Показать разбор</button></div>
-  <div id="v30h${i}"></div><div id="v30f${i}"></div></article>`;
+  <div class="hintbtns">${TUTOR?`<button type="button" class="hintbtn v35tutbtn" data-v35tutor="${i}">🧑‍🏫 Помочь разобраться</button>`:''}<button class="hintbtn" data-v30hint="${i}" data-n="1">💡 Подсказка 1</button><button class="hintbtn" data-v30hint="${i}" data-n="2" disabled>💡 Подсказка 2</button><button class="hintbtn" data-v30hint="${i}" data-n="3" disabled>🧭 Следующий шаг</button><button class="hintbtn v30solbtn hidden" id="v30s${i}">📖 Показать разбор</button></div>
+  <div id="v35tut${i}"></div><div id="v30h${i}"></div><div id="v30f${i}"></div></article>`;
 }
 function answerWidget(t,i){
   const ty=wtype(t);
@@ -4132,6 +4148,66 @@ function showHint(i,n,silent){
   if(s.hints>=3||s.tries>=2)$('v30s'+i)?.classList.remove('hidden');
   if(!silent)persist();
 }
+function openTutor(i){
+  if(!TUTOR)return;
+  const s=S.st[i];if(s.done)return;
+  if(!s.tutor)s.tutor=TUTOR.init();
+  else s.tutor.open=true;
+  renderTutorBox(i);persist();
+}
+function renderTutorBox(i){
+  const box=$('v35tut'+i);if(!box)return;
+  const t=BYID.get(S.ids[i]),s=S.st[i],stTut=s.tutor;
+  if(!stTut||!stTut.open){box.innerHTML='';return}
+  const msgs=stTut.log.map(m=>{
+    let extra='';
+    if(m.showBarModel&&t.barModel)extra+=barModelHtml(t);
+    if(m.example){
+      const ex=m.example;
+      extra+=`<div class="v35excard"><b>📝 Похожий пример (на других числах):</b><p style="margin:6px 0">${esc(ex.text)}</p>${ex.barModel&&GEN?GEN.renderBarModelSvg(ex.barModel):''}<ol>${ex.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><b>Ответ в примере: ${esc(ex.answer)}</b></div>`;
+    }
+    return `<div class="v35msg ${m.who}">${m.who==='tutor'?'<b>🧑‍🏫 Репетитор:</b> ':''}${esc(m.text)}${extra}</div>`;
+  }).join('');
+  const nextLabel=stTut.stage===0?'Не знаю, нужна подсказка':stTut.stage===1?'Ещё небольшая подсказка':stTut.stage===2?'📝 Похожий пример на других числах':'';
+  const controls=s.done?'':`<div class="v35tutrow">
+    <input type="text" id="v35tinp${i}" autocomplete="off" placeholder="${stTut.stage===0?'Напиши, как ты думаешь, что нужно сделать...':'Напиши свою мысль или промежуточный шаг...'}">
+    <button type="button" class="v30btn small" id="v35tsend${i}">Ответить</button>
+    ${nextLabel?`<button type="button" class="v30btn small ghost" id="v35thint${i}">${nextLabel}</button>`:''}
+  </div>`;
+  box.innerHTML=`<div class="v35tutor"><div class="v35tuthead"><b>🧑‍🏫 Разбираемся вместе (шаг за шагом)</b><span class="v30muted small">готовый ответ не подсказываю</span></div><div class="v35tutlog">${msgs}</div>${controls}</div>`;
+  const go=(wantHint)=>{
+    const inp=$('v35tinp'+i),txt=inp?inp.value.trim():'';
+    if(!wantHint&&!txt){if(inp)inp.focus();return}
+    const res=TUTOR.advance(stTut,t,SK[t.skill],GEN,txt,wantHint);
+    s.tutor=res.state;
+    if(res.hintLevel>s.hints){s.hints=res.hintLevel;if(s.hints>=3)$('v30s'+i)?.classList.remove('hidden')}
+    renderTutorBox(i);persist();
+  };
+  const sb=$('v35tsend'+i),hb=$('v35thint'+i),inp=$('v35tinp'+i);
+  if(sb)sb.onclick=()=>go(false);
+  if(hb)hb.onclick=()=>go(true);
+  if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go(false)}});
+}
+function selfExplainHtml(s,i){
+  if(s.selfExplain)return `<div class="v35explainbox"><b>🗣️ Твоё объяснение:</b> «${esc(s.selfExplain)}»<p class="v30muted small" style="margin:6px 0 0">Здорово! Когда можешь объяснить решение своими словами — значит, тема действительно понята.</p></div>`;
+  return `<div class="v35explainbox"><p><b>🧑‍🏫 Отлично! Объясни своими словами, как ты дошёл(ла) до этого ответа?</b></p><div class="v35tutrow"><input type="text" id="v35exp${i}" autocomplete="off" placeholder="Например: сначала я нашёл одну долю, а потом умножил на..."><button type="button" class="v30btn small" data-v35exp="${i}">Сохранить объяснение</button></div></div>`;
+}
+function bindSelfExplain(i){
+  const btn=document.querySelector(`[data-v35exp="${i}"]`),inp=$('v35exp'+i);
+  if(!btn||!inp)return;
+  const save=()=>{
+    const txt=inp.value.trim();if(!txt){inp.focus();return}
+    const t=BYID.get(S.ids[i]),s=S.st[i];
+    s.selfExplain=txt;if(S.notes)S.notes[i]=txt;
+    const p=P(),v=st(p);v.explanations=Array.isArray(v.explanations)?v.explanations:[];
+    v.explanations.unshift({ts:now(),skill:t.skill,title:t.title,text:txt});
+    v.explanations=v.explanations.slice(0,30);SAVE(p);
+    $('v30f'+i).innerHTML=correctFb(t,s,i);
+    persist();
+  };
+  btn.onclick=save;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}});
+}
 function checkTask(i){
   if(!S||S.mode!=='practice')return;const t=BYID.get(S.ids[i]),s=S.st[i],inp=$('v30a'+i),fb=$('v30f'+i);
   if(s.done||s.ansOk)return;const val=inp.value;if(!isAnswered(t,val)){if(!wtype(t))inp.focus();fb.innerHTML='<div class="feedback">Сначала выбери или впиши ответ.</div>';return}
@@ -4139,12 +4215,17 @@ function checkTask(i){
   if(isCorrect(t,val)){
     if(t.why){s.ansOk=true;askWhy(t,i);lockTask(i);updateProgress();persist();return}
     s.done=solvedHow(t,s);recordOutcome(t,s.done,s.hints);
-    fb.innerHTML=correctFb(t,s);
-  }else if(s.tries===1){
-    fb.innerHTML='<div class="feedback incorrect"><b>✗ Пока неверно.</b> Ответ не раскрываю. Перечитай условие и проверь каждый шаг — или возьми подсказку.</div>';
+    fb.innerHTML=correctFb(t,s,i);bindSelfExplain(i);
+    if(s.tutor&&s.tutor.open)renderTutorBox(i);
   }else{
-    fb.innerHTML='<div class="feedback incorrect"><b>✗ Снова не сходится.</b> Попробуй подсказки по порядку. Если всё равно не получается — открой разбор: лучше один раз понять, чем угадывать.</div>';
-    $('v30s'+i)?.classList.remove('hidden');
+    const errQ=TUTOR?TUTOR.smartErrorQuestion(t,val):'';
+    if(s.tutor&&s.tutor.open){TUTOR.addError(s.tutor,t,val);renderTutorBox(i)}
+    if(s.tries===1){
+      fb.innerHTML=`<div class="feedback incorrect"><b>✗ Пока неверно.</b> Ответ не раскрываю.${errQ?`<br>🧑‍🏫 <i>${esc(errQ)}</i>`:' Перечитай условие и проверь каждый шаг — или возьми подсказку.'}</div>`;
+    }else{
+      fb.innerHTML=`<div class="feedback incorrect"><b>✗ Снова не сходится.</b>${errQ?` 🧑‍🏫 <i>${esc(errQ)}</i>`:' Попробуй подсказки по порядку.'} Если всё равно трудно — нажми «🧑‍🏫 Помочь разобраться» (разберём похожий пример на других числах) или открой разбор.</div>`;
+      $('v30s'+i)?.classList.remove('hidden');
+    }
   }
   lockTask(i);updateProgress();persist();
 }
@@ -4154,14 +4235,15 @@ function solvedHow(t,s){
   const retry=s.tries>1&&(t.type==='choice'||t.type==='multi');
   return s.hints||s.sol||retry||(t.why&&!s.whyOk)?'ast':'ind';
 }
-function correctFb(t,s){
+function correctFb(t,s,i){
   const retry=s.tries>1&&(t.type==='choice'||t.type==='multi');
   let head;
   if(t.why&&!s.whyOk)head=`✓ Ответ верный, но рассуждение выбрано неверно.</b><p>Верное рассуждение: «${esc(t.why[0])}»</p><p class="v30muted">На олимпиаде за верный ответ без верного объяснения дали бы 2 балла из 7.</p><b>`;
   else if(s.hints||s.sol)head='✓ Верно! Решено с подсказкой — это тоже учебная победа.';
   else if(retry)head='✓ Верно, но со второй попытки. Когда есть варианты ответа, это не считается самостоятельным решением: на олимпиаде вариантов не будет.';
   else head='✓ Верно! Решено самостоятельно.'+(t.why?' 🧩 И рассуждение верное — это полное решение на 7 баллов.':'')+(SK[t.skill].grade===6?' 🚀 Это программа 6 класса — в классе такое ещё не проходили, а ты уже умеешь!':'');
-  return `<div class="feedback correct"><b>${head}</b><details class="v30sol"><summary>Сравнить со своим решением</summary>${barModelHtml(t)}<div class="solution">${esc(t.solution)}</div></details></div>`;
+  const expBox=i!=null?selfExplainHtml(s,i):'';
+  return `<div class="feedback correct"><b>${head}</b>${expBox}<details class="v30sol"><summary>Сравнить со своим решением</summary>${barModelHtml(t)}<div class="solution">${esc(t.solution)}</div></details></div>`;
 }
 function askWhy(t,i){
   const fb=$('v30f'+i);
@@ -4171,7 +4253,8 @@ function askWhy(t,i){
 function pickWhy(i,val){
   const t=BYID.get(S.ids[i]),s=S.st[i];if(s.done||!s.ansOk)return;
   s.whyOk=val===t.why[0];s.done=solvedHow(t,s);recordOutcome(t,s.done,s.hints);
-  $('v30f'+i).innerHTML=correctFb(t,s);
+  $('v30f'+i).innerHTML=correctFb(t,s,i);bindSelfExplain(i);
+  if(s.tutor&&s.tutor.open)renderTutorBox(i);
   updateProgress();persist();
 }
 function revealSolution(i){
@@ -4182,16 +4265,17 @@ function revealSolution(i){
 }
 function lockTask(i){
   const s=S.st[i],inp=$('v30a'+i),c=$('v30c'+i);
-  if(s.done||s.ansOk){if(inp)inp.disabled=true;if(c)c.disabled=true;$('v30t'+i)?.querySelectorAll('[data-v30opt],[data-v30match]').forEach(b=>b.disabled=true);$('v30t'+i)?.querySelectorAll('[data-v30hint]').forEach(b=>b.disabled=true);if(s.done!=='wrong')$('v30s'+i)?.classList.add('hidden')}
+  if(s.done||s.ansOk){if(inp)inp.disabled=true;if(c)c.disabled=true;$('v30t'+i)?.querySelectorAll('[data-v30opt],[data-v30match]').forEach(b=>b.disabled=true);$('v30t'+i)?.querySelectorAll('[data-v30hint],[data-v35tutor]').forEach(b=>b.disabled=true);if(s.done!=='wrong')$('v30s'+i)?.classList.add('hidden')}
 }
 function restoreTaskState(t,i){
   const s=S.st[i];if(S.mode!=='practice')return;
-  if(s.hints)showHint(i,s.hints,true);
+  if(s.hints&&!(s.tutor&&s.tutor.open))showHint(i,s.hints,true);
+  if(s.tutor&&s.tutor.open)renderTutorBox(i);
   if(s.tries>=2||s.hints>=3)$('v30s'+i)?.classList.remove('hidden');
   const fb=$('v30f'+i);
-  if(s.done==='ind'||s.done==='ast')fb.innerHTML=correctFb(t,s);
+  if(s.done==='ind'||s.done==='ast'){fb.innerHTML=correctFb(t,s,i);bindSelfExplain(i)}
   else if(s.ansOk)askWhy(t,i);
-  else if(s.sol)fb.innerHTML=`<div class="feedback v30explain"><b>📖 Разбор</b><div class="solution">${esc(t.solution)}</div><p><b>Ответ:</b> ${esc(fmtAnswer(t,t.answer))}</p></div>`;
+  else if(s.sol)fb.innerHTML=`<div class="feedback v30explain"><b>📖 Разбор</b>${barModelHtml(t)}<div class="solution">${esc(t.solution)}</div><p><b>Ответ:</b> ${esc(fmtAnswer(t,t.answer))}</p></div>`;
   else if(s.tries)fb.innerHTML='<div class="feedback incorrect"><b>✗ Пока неверно.</b> Попробуй ещё раз или возьми подсказку.</div>';
   lockTask(i);
 }

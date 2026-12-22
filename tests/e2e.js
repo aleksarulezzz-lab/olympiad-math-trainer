@@ -440,6 +440,27 @@ function ok(cond,msg){if(cond){passed++;console.log('  ✓',msg)}else{failed++;c
     await pg.click('#tabAdaptive');await pg.clock.runFor(150);
     await pg.click('#v30Trainer [data-v30="resume"]');await pg.clock.runFor(200);
     ok((await pg.$$eval('#v30Tasks .task',x=>x.length))===9,'сгенерированные задачи Тренировки дня восстанавливаются после перезагрузки');
+
+    // Сократовский репетитор: вопрос -> подсказка 1 -> подсказка 2 -> похожий пример на других числах -> ошибка -> объясни своими словами
+    await pg.click('[data-v35tutor="0"]');await pg.clock.runFor(100);
+    const tut0=await pg.textContent('#v35tut0');
+    ok(tut0.includes('Как ты думаешь, что здесь нужно сделать?'),'репетитор начинает с вопроса «Как ты думаешь, что здесь нужно сделать?»');
+    await pg.fill('#v35tinp0','сначала умножить');await pg.click('#v35tsend0');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v35tut0')).includes('Подсказка 1'),'после ответа ребёнка репетитор даёт Подсказку 1 и один вопрос');
+    await pg.click('#v35thint0');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v35tut0')).includes('Подсказка 2'),'по второму запросу репетитор даёт Подсказку 2');
+    await pg.click('#v35thint0');await pg.clock.runFor(100);
+    const tut3=await pg.textContent('#v35tut0');
+    ok(tut3.includes('Похожий пример (на других числах)')&&tut3.includes('вернёмся к нашей задаче'),'на 3-й раз репетитор разбирает похожий пример на других числах и возвращает к задаче');
+    // ошибка после подсказок -> репетитор задаёт наводящий вопрос
+    await pg.fill('#v30a0','999999');await pg.click('#v30c0');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v35tut0')).includes('999999'),'при ошибке репетитор задаёт наводящий вопрос по ошибке');
+    // верный ответ -> просьба объяснить своими словами
+    const ans0=await pg.evaluate(()=>{const id=window.getP().v30.active.ids[0];return V30.tasks.find(t=>t.id===id).answer});
+    await pg.fill('#v30a0',String(ans0));await pg.click('#v30c0');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v30f0')).includes('Объясни своими словами'),'после верного ответа просит объяснить своими словами');
+    await pg.fill('#v35exp0','Сначала сделал умножение и деление, потом сложил');await pg.click('[data-v35exp="0"]');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v30f0')).includes('Твоё объяснение'),'объяснение своими словами сохраняется и хвалит ребёнка');
     await pg.close();
   }
 
