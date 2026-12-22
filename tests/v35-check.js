@@ -6,9 +6,11 @@ const fs=require('fs'),path=require('path');
 const html=fs.readFileSync(path.resolve(__dirname,'..','index.html'),'utf8');
 const bankSrc=html.match(/<script id="v30-bank">([\s\S]*?)<\/script>/)[1];
 const genSrc=fs.readFileSync(path.resolve(__dirname,'..','v35-generators.js'),'utf8');
+const g36Src=fs.readFileSync(path.resolve(__dirname,'..','v36-grades.js'),'utf8');
 const win={};
 new Function('window',bankSrc)(win);
 new Function('window',genSrc)(win);
+new Function('window',g36Src)(win);
 
 const SK=new Set(win.V30_SKILLS.map(s=>s.id));
 const GEN=win.V35_GEN;
@@ -17,11 +19,11 @@ const fail=m=>{bad++;console.log('  ✗',m)};
 const pass=()=>good++;
 
 const skills=GEN.skills();
-if(skills.length<20)fail('слишком мало генераторов: '+skills.length); else pass();
+if(skills.length<36)fail('слишком мало генераторов: '+skills.length); else pass();
 
-// Все 10 школьных навыков обязаны иметь генератор
-for(const s of win.V30_SKILLS.filter(x=>x.track==='school')){
-  if(!GEN.has(s.id))fail('нет генератора для школьного навыка '+s.id); else pass();
+// Все школьные навыки (3 кл., 5 кл., 6 маткласс) обязаны иметь генератор
+for(const s of win.V30_SKILLS.filter(x=>x.track==='school'||x.track==='grade3'||x.track==='grade6')){
+  if(!GEN.has(s.id))fail('нет генератора для навыка '+s.id); else pass();
 }
 
 // Стресс-тест: по 40 генераций на каждый навык и каждый уровень 1..3

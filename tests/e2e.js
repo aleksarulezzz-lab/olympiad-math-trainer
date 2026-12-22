@@ -461,6 +461,34 @@ function ok(cond,msg){if(cond){passed++;console.log('  ✓',msg)}else{failed++;c
     ok((await pg.textContent('#v30f0')).includes('Объясни своими словами'),'после верного ответа просит объяснить своими словами');
     await pg.fill('#v35exp0','Сначала сделал умножение и деление, потом сложил');await pg.click('[data-v35exp="0"]');await pg.clock.runFor(100);
     ok((await pg.textContent('#v30f0')).includes('Твоё объяснение'),'объяснение своими словами сохраняется и хвалит ребёнка');
+
+    console.log('16. V36: 3 класс, 6 маткласс и кабинет родителя (152-ФЗ)');
+    await pg.click('#v30Back');await pg.clock.runFor(150);
+    await pg.click('#tabVariants');await pg.clock.runFor(100);
+    // 3 класс
+    await pg.click('#v30TrackBar [data-track="grade3"]');await pg.clock.runFor(150);
+    ok((await pg.textContent('#v30Variants')).includes('3 класс · Школа России на вырост'),'открывается трек 3 класса (Школа России на вырост)');
+    ok((await pg.$$eval('#v30Variants .v30skill',x=>x.length))===7,'в 3 классе 7 тем с генераторами');
+    // 6 маткласс
+    await pg.click('#v30TrackBar [data-track="grade6"]');await pg.clock.runFor(150);
+    ok((await pg.textContent('#v30Variants')).includes('6 класс · Математический класс'),'открывается трек 6 математического класса');
+    ok((await pg.$$eval('#v30Variants .v30skill',x=>x.length))===7,'в 6 матклассе 7 углублённых тем');
+    // Кабинет родителя (152-ФЗ): без галочек не пускает
+    await pg.click('#v36AuthBtn');await pg.clock.runFor(120);
+    await pg.fill('#v36Email','parent@example.com');await pg.fill('#v36Pw','secret1234');
+    await pg.click('#v36Submit');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v36AuthErr')).includes('152-ФЗ')||(await pg.textContent('#v36AuthErr')).includes('18+'),'без галочки 18+ регистрация по 152-ФЗ заблокирована');
+    // Отмечаем все 3 обязательные галочки + рассылку -> регистрация проходит
+    await pg.check('#v36Adult');await pg.check('#v36Consent');await pg.check('#v36Offer');await pg.check('#v36Mkt');
+    await pg.click('#v36Submit');await pg.clock.runFor(150);
+    ok((await pg.textContent('#v30Modal')).includes('Профили детей'),'после согласий 152-ФЗ открыт кабинет родителя с профилями детей');
+    // Создаём 2 профиля: младший (3 кл.) и крестник (6 маткл.)
+    await pg.fill('#v36Nick','Младший');await pg.selectOption('#v36Grade','3');await pg.click('#v36AddBtn');await pg.clock.runFor(150);
+    await pg.fill('#v36Nick','Крестник');await pg.selectOption('#v36Grade','6');await pg.click('#v36AddBtn');await pg.clock.runFor(150);
+    ok((await pg.textContent('#v30Modal')).includes('Младший')&&(await pg.textContent('#v30Modal')).includes('Крестник'),'созданы профили для 3 класса и 6 маткласса');
+    // Переключаемся на 3-классника -> тренажёр автоматически переходит на 3 класс
+    await pg.click('#v30Modal [data-v36pick]');await pg.clock.runFor(150);
+    ok((await pg.textContent('#v36AuthBtn')).includes('Младший')&&(await pg.evaluate(()=>V30.track()))==='grade3','переключение профиля ребёнка автоматически включает его класс (3 класс)');
     await pg.close();
   }
 

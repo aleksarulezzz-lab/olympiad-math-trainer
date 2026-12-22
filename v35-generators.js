@@ -1274,11 +1274,15 @@ function olympBridgeFor(schoolSkill){
   return generateTask(sk,pick([1,2]),{bridgeFrom:schoolSkill});
 }
 
+function register(skill,lvlMap){G[skill]=lvlMap}
+
 global.V35_GEN={
   has:hasGenerator,
   make:generateTask,
   batch:generateBatch,
   bridge:olympBridgeFor,
+  register,
+  makeTask,
   renderBarModelSvg,
   SCHOOL_TO_OLYMP,
   skills:()=>Object.keys(G)

@@ -2318,6 +2318,17 @@ body.v30hasPill{padding-bottom:64px}
 .v35tutrow input{flex:1;min-width:180px;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px}
 .v35explainbox{margin-top:10px;padding:10px 12px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px}
 .v35explainbox p{margin:0 0 8px;font-size:14px}
+.v36tabs{display:flex;gap:6px;margin-bottom:12px}
+.v36form{display:flex;flex-direction:column;gap:8px}
+.v36form input[type="email"],.v36form input[type="password"],.v36form input[type="text"],.v36form select{padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;font:inherit;font-size:15px}
+.v36chk{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4;cursor:pointer}
+.v36chk input{margin-top:3px;width:16px;height:16px;flex:0 0 auto}
+.v36err{padding:8px 10px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:13px;font-weight:600;border:1px solid #fecaca}
+.v36child{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:12px;margin-bottom:8px;background:#fff}
+.v36child.on{border-color:#4f46e5;background:#eef2ff}
+.v36av{display:flex;flex-wrap:wrap;gap:4px}
+.v36av button{border:1.5px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer}
+.v36av button.on{border-color:#4f46e5;background:#eef2ff}
 </style>
 <script id="v30-bank">
 /* ============================================================
@@ -3490,7 +3501,9 @@ Q('NG10','s_neg',3,'Цепочка знаков','Вычислите: (−2) · 
 })();
 </script>
 <script src="v35-generators.js"></script>
+<script src="v36-grades.js"></script>
 <script src="v35-tutor.js"></script>
+<script src="v36-auth.js"></script>
 <script id="v30-engine">
 /* ============================================================
    V30 — ЕДИНЫЙ ДВИЖОК ОБУЧЕНИЯ
@@ -3511,6 +3524,7 @@ if(window.__V30Ready)return;window.__V30Ready=true;
 /* ---------- данные ---------- */
 const GEN=window.V35_GEN||null;
 const TUTOR=window.V35_TUTOR||null;
+const AUTH=window.V36_AUTH||null;
 const SKILLS=window.V30_SKILLS||[];
 const SK=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
 const DIFF={1:'лёгкая',2:'средняя',3:'повышенная',4:'олимпиадная'};
@@ -3526,11 +3540,15 @@ const VARIANT_COUNT=7,VARIANT_SIZE=8;
 // V33: варианты 6 и 7 повышенной сложности (id V33-n-k)
 const variantTasks=n=>TASKS.filter(t=>t.pool==='variant'&&['V31-','V32-','V33-'].some(x=>t.id.startsWith(x+n+'-'))).sort((a,b)=>+a.id.split('-').pop()-+b.id.split('-').pop());
 const DIAG=TASKS.filter(t=>t.pool==='diag');
-// V34: две ветки. Олимпиадная — прежние навыки; «Школа на шаг вперёд» — навыки с track:'school'.
-// Тренер, темы, разминка и карта навыков работают только с навыками выбранной ветки.
-const TRACKS={olymp:{icon:'🏆',name:'Олимпиада'},school:{icon:'🚀',name:'Школа на шаг вперёд'}};
-const skillTrack=s=>s&&s.track==='school'?'school':'olymp';
-function track(p){return st(p||P()).track==='school'?'school':'olymp'}
+// V34/V36: 4 трека — 3 класс (Школа России на вырост), 5 класс (Школа / Олимпиада), 6 класс (Маткласс).
+const TRACKS={
+  grade3:{icon:'🌱',name:'3 класс',short:'3 кл.'},
+  school:{icon:'🚀',name:'Школа на шаг вперёд',short:'5 кл. Школа'},
+  olymp:{icon:'🏆',name:'Олимпиада',short:'5 кл. Олимпиада'},
+  grade6:{icon:'⚡',name:'6 маткласс',short:'6 маткл.'}
+};
+const skillTrack=s=>s&&s.track?s.track:'olymp';
+function track(p){const k=st(p||P()).track;return TRACKS[k]?k:'olymp'}
 function tSkills(p){const k=track(p);return SKILLS.filter(s=>skillTrack(s)===k)}
 function tTrain(p){const k=track(p);return TRAIN.filter(t=>skillTrack(SK[t.skill])===k)}
 
@@ -3542,7 +3560,7 @@ const DAY=86400000;
 const SRS_DAYS=[1,3,7,14,30];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function P(){try{const p=typeof window.getP==='function'?window.getP():{};return p&&typeof p==='object'?p:{}}catch(e){return {}}}
-function SAVE(p){try{if(typeof window.setP==='function')window.setP(p)}catch(e){}}
+function SAVE(p){try{if(typeof window.setP==='function')window.setP(p)}catch(e){}try{if(AUTH&&AUTH.isCloud())AUTH.syncProgressToCloud(p)}catch(e){}}
 function st(p){
   const v=p.v30=p.v30&&typeof p.v30==='object'?p.v30:{};
   v.seen=v.seen||{};v.res=v.res||{};v.skills=v.skills||{};v.variants=v.variants||{};v.lessons=v.lessons||{};v.srs=v.srs||{};
@@ -3802,16 +3820,19 @@ function act(a,d){
     case 'go':return window.showHome(d.to);
     case 'nextVariant':return goNextVariant(+d.n);
     case 'school':return startSchoolTest(d.mode);
+    case 'gradeTest':return startGradeTest(d.track,d.mode);
     case 'track':return setTrack(d.track);
     case 'alarm':return openAlarm();
+    case 'auth':return openAuthModal();
   }
 }
 function currentTabFor(){const t=document.querySelector('#home .tabs .tab.active');const m=t&&TABS.find(x=>tabId(x[0])===t.id);return m?m[0]:'variants'}
 
 /* ---------- экран «Варианты» ---------- */
 function renderVariants(){
-  const el=$('v30Variants');if(!el)return;const p=P(),v=st(p);
-  if(track(p)==='school')return renderSchool(el,p);
+  const el=$('v30Variants');if(!el)return;const p=P(),v=st(p),k=track(p);
+  if(k==='school')return renderSchool(el,p);
+  if(k==='grade3'||k==='grade6')return renderGradeHome(el,p,k);
   const freshN=freshOf(TRAIN,p).length;
   const firstTime=!overall(p).n&&!(p.diagnostic&&p.diagnostic.completed);
   const cards=[];
@@ -3831,28 +3852,35 @@ function renderVariants(){
   bindActions(el);
 }
 
-/* ---------- V35: Тренировка дня (Виленкин 5 кл. + интерливинг + мостик в олимпиаду) ---------- */
+/* ---------- V35/V36: Тренировка дня (3 кл., 5 кл. Виленкин + Олимпиада, 6 маткласс) ---------- */
 function pickDailyMainSkill(p){
-  const school5=SKILLS.filter(s=>s.track==='school'&&s.grade!==6);
+  const k=track(p);
+  const pool=k==='grade3'?SKILLS.filter(s=>s.track==='grade3'&&s.id!=='g3_logic')
+    :k==='grade6'?SKILLS.filter(s=>s.track==='grade6'&&s.id!=='g6_olymp')
+    :SKILLS.filter(s=>s.track==='school'&&s.grade!==6);
   const w=weakestSkill(p);
-  if(w&&SK[w.skill]&&GEN&&GEN.has(w.skill))return w.skill;
-  const due=dueSkills(p,school5);
+  if(w&&pool.some(s=>s.id===w.skill)&&GEN&&GEN.has(w.skill))return w.skill;
+  const due=dueSkills(p,pool);
   if(due.length)return due[0].skill;
-  const least=school5.map(s=>({skill:s.id,...skillInfo(s.id,p)})).sort((a,b)=>a.n-b.n);
-  return least[0]?least[0].skill:'s_arith';
+  const least=pool.map(s=>({skill:s.id,...skillInfo(s.id,p)})).sort((a,b)=>a.n-b.n);
+  return least[0]?least[0].skill:(k==='grade3'?'g3_mul':k==='grade6'?'g6_div':'s_arith');
 }
 function dailyTrainingCard(p){
   if(!GEN)return '';
-  const mainId=pickDailyMainSkill(p),ms=SK[mainId],dueN=dueSkills(p).length;
+  const k=track(p),mainId=pickDailyMainSkill(p),ms=SK[mainId],dueN=dueSkills(p).length;
+  const badge=k==='grade3'?'ПРОГРАММА ДНЯ · 3 КЛАСС (ШКОЛА РОССИИ НА ВЫРОСТ)':k==='grade6'?'ПРОГРАММА ДНЯ · 6 МАТКЛАСС (УГЛУБЛЁННЫЙ)':'ПРОГРАММА ДНЯ · ВИЛЕНКИН 5 КЛ. + ОЛИМПИАДА';
+  const count=k==='grade3'?8:9;
+  const lastStep=k==='grade3'?'💡 1 смекалка на вырост':k==='grade6'?'🏆 1 олимпиадная маткласса':'⭐ 1 олимпиадная на вырост';
+  const repStep=k==='grade3'?'🔀 1 повторение другой темы':'🔀 2 повторение других тем';
   return `<div class="v35daily" id="v35DailyCard">
-    <span class="sessionBadge">ПРОГРАММА ДНЯ · ВИЛЕНКИН 5 КЛ. + ОЛИМПИАДА</span>
+    <span class="sessionBadge">${badge}</span>
     <h3>🎯 Тренировка дня (всегда новые числа!)</h3>
-    <p class="v30muted">9 свежих задач, которые невозможно выучить по памяти: каждая генерируется заново. Главная тема сегодня — <b>${ms.icon} ${esc(ms.name)}</b>.</p>
+    <p class="v30muted">${count} свежих задач, которые невозможно выучить по памяти: каждая генерируется заново. Главная тема сегодня — <b>${ms.icon} ${esc(ms.name)}</b>.</p>
     <div class="v35steps">
       <span class="v35step">⚡ 2 разминка</span>
       <span class="v35step">📘 4 основная тема + 🔍 найди ошибку</span>
-      <span class="v35step">🔀 2 повторение других тем${dueN?` (${dueN} пора)`:''}</span>
-      <span class="v35step">⭐ 1 олимпиадная на вырост</span>
+      <span class="v35step">${repStep}${dueN?` (${dueN} пора)`:''}</span>
+      <span class="v35step">${lastStep}</span>
     </div>
     <div class="v30row"><button type="button" class="v30btn big" data-v30="daily">🚀 Начать тренировку дня</button></div>
   </div>`;
@@ -3990,7 +4018,7 @@ function startTrainer(skill,opts){
 function startDailyTraining(){
   if(!GEN)return startWarm();
   if(!confirmReplace())return;
-  const p=P(),mainId=pickDailyMainSkill(p);
+  const p=P(),k=track(p),mainId=pickDailyMainSkill(p);
   const items=[],usedText=new Set();
   const addGen=(skill,lvl,opts,review)=>{
     for(let tries=0;tries<10;tries++){
@@ -3999,21 +4027,44 @@ function startDailyTraining(){
     }
     return false;
   };
-  // 1. Разминка (2 быстрых примера на счёт)
+  if(k==='grade3'){
+    // 3 класс «Школа России на вырост»: 8 задач (2 разминка + 4 тема + 1 повторение + 1 смекалка)
+    addGen('g3_mul',1);addGen('g3_mul',1);
+    addGen(mainId,1);addGen(mainId,2);addGen(mainId,2,{preferErrorFind:true});addGen(mainId,3);
+    const others3=SKILLS.filter(s=>s.track==='grade3'&&s.id!==mainId&&s.id!=='g3_logic'&&GEN.has(s.id));
+    const due3=dueSkills(p,others3).map(x=>x.skill);
+    const pick3=[...due3,...shuffle(others3.map(s=>s.id).filter(id=>!due3.includes(id)))][0];
+    if(pick3)addGen(pick3,2,null,due3.includes(pick3));
+    addGen('g3_logic',pickOne([1,2]),{bridgeFrom:mainId});
+    newSession({kind:'daily',mode:'practice',skill:mainId,title:`🎯 Тренировка дня (3 кл.) · ${SK[mainId].name}`,items,back:'adaptive',markSeen:false});
+    setNote('🎯 Программа дня для 3 класса: 2 разминка, 4 по основной теме (на вырост), 1 повторение и 1 задача на смекалку. Все числа новые!');
+    return;
+  }
+  if(k==='grade6'){
+    // 6 класс «Математический класс»: 9 задач (2 разминка + 4 тема + 2 интерливинг + 1 олимпиадная маткласса)
+    addGen('g6_div',1);addGen('g6_frac',1);
+    addGen(mainId,1);addGen(mainId,2);addGen(mainId,2,{preferErrorFind:true});addGen(mainId,3);
+    const others6=SKILLS.filter(s=>s.track==='grade6'&&s.id!==mainId&&s.id!=='g6_olymp'&&GEN.has(s.id));
+    const due6=dueSkills(p,others6).map(x=>x.skill);
+    const inter6=[...due6,...shuffle(others6.map(s=>s.id).filter(id=>!due6.includes(id)))].slice(0,2);
+    for(const sk of inter6)addGen(sk,2,null,due6.includes(sk));
+    addGen('g6_olymp',pickOne([1,2,3]),{bridgeFrom:mainId});
+    newSession({kind:'daily',mode:'practice',skill:mainId,title:`🎯 Тренировка дня (6 маткл.) · ${SK[mainId].name}`,items,back:'adaptive',markSeen:false});
+    setNote('🎯 Программа дня для 6 маткласса: 2 разминка, 4 по основной теме, 2 интерливинг других тем и 1 олимпиадная задача маткласса!');
+    return;
+  }
+  // 5 класс (Виленкин + Олимпиада)
   addGen('s_arith',1);
   addGen(Math.random()<0.5?'s_dec':'s_arith',1);
-  // 2. Основная тема дня (4 задачи: 1 -> 2 -> 2 с поиском ошибки -> 3)
   addGen(mainId,1);
   addGen(mainId,2);
   addGen(mainId,2,{preferErrorFind:true});
   addGen(mainId,3);
-  // 3. Интерливинг и интервальное повторение (2 другие темы, желательно те, что пора повторить)
   const allSchool=SKILLS.filter(s=>s.track==='school'&&s.id!==mainId&&GEN.has(s.id));
   const due=dueSkills(p,allSchool).map(x=>x.skill);
   const others=shuffle(allSchool.map(s=>s.id).filter(id=>!due.includes(id)));
   const interleave=[...due,...others].slice(0,2);
   for(const sk of interleave)addGen(sk,2,null,due.includes(sk));
-  // 4. Мостик в олимпиаду (1 задача со звёздочкой на вырост)
   const bridge=GEN.bridge(mainId);
   if(bridge)items.push({t:registerTask(bridge),review:false});
   newSession({kind:'daily',mode:'practice',skill:mainId,title:`🎯 Тренировка дня · ${SK[mainId].name}`,items,back:'adaptive',markSeen:false});
@@ -4509,22 +4560,175 @@ function migrate31(){
   v.migrated31=1;SAVE(p);
 }
 
-/* ---------- V34: выбор ветки ---------- */
+/* ---------- V34/V36: выбор класса / ветки и кабинет (152-ФЗ) ---------- */
 function setTrack(k){
-  const p=P(),v=st(p);v.track=k==='school'?'school':'olymp';SAVE(p);
+  const p=P(),v=st(p);
+  v.track=TRACKS[k]?k:'olymp';
+  v.grade=k==='grade3'?3:k==='grade6'?6:5;
+  SAVE(p);
   const cur=currentTabFor();window.showHome(MINE[cur]?cur:'variants');
 }
 function renderTrackBar(){
   const b=$('v30TrackBar');if(!b)return;const p=P(),v=st(p),k=track(p);
-  const tv=$('tabVariants');if(tv)tv.textContent=k==='school'?'📝 Контрольные':'🏆 Варианты';
-  const btn=id=>`<button type="button" class="v30trk${k===id?' on':''}" data-v30="track" data-track="${id}" aria-pressed="${k===id}">${TRACKS[id].icon} ${TRACKS[id].name}</button>`;
-  const pick=v.track?'':`<div class="v30trackpick" id="v30TrackPick"><h3>👋 С чего начнём?</h3><div class="v30trackgrid">
-   <button type="button" class="v30trackcard" data-v30="track" data-track="school"><b>🚀 Школа на шаг вперёд</b><span>Школьная программа 5 класса чуть сложнее учебника и темы 6 класса. Решаешь уверенно, получаешь пятёрки и видишь, что умеешь больше, чем проходят в классе.</span></button>
-   <button type="button" class="v30trackcard" data-v30="track" data-track="olymp"><b>🏆 Олимпиада</b><span>Олимпиадные задачи: логика, перебор, взвешивания, турниры. Варианты как на ВсОШ, сложность растёт постепенно.</span></button></div>
-   <p class="v30muted small">Ветку можно поменять в любой момент кнопками вверху. Если олимпиадные задачи пока даются трудно, начни со школьной ветки.</p></div>`;
+  const tv=$('tabVariants');if(tv)tv.textContent=k==='olymp'?'🏆 Варианты':'📝 Контрольные';
+  const btn=id=>`<button type="button" class="v30trk${k===id?' on':''}" data-v30="track" data-track="${id}" aria-pressed="${k===id}">${TRACKS[id].icon} ${TRACKS[id].short||TRACKS[id].name}</button>`;
+  const ch=AUTH?AUTH.activeChild():null,sess=AUTH?AUTH.getSession():null;
+  const authLabel=ch?`${ch.avatar} ${esc(ch.nick)} (${ch.grade} кл.)`:sess?'👨‍👩‍👧 Кабинет':'👤 Кабинет';
+  const pick=v.track?'':`<div class="v30trackpick" id="v30TrackPick"><h3>👋 Выбери свой класс и программу</h3><div class="v30trackgrid">
+   <button type="button" class="v30trackcard" data-v30="track" data-track="grade3"><b>🌱 3 класс · Школа России на вырост</b><span>Программа 3 класса чуть глубже учебника: умножение и деление, уравнения, задачи на части, доли и смекалка — без тяжёлых олимпиад.</span></button>
+   <button type="button" class="v30trackcard" data-v30="track" data-track="school"><b>🚀 5 класс · Школа на шаг вперёд</b><span>Учебник Виленкина 5 класса и задел 6 класса. Бесконечный генератор задач, пятёрки за контрольные и терпеливый репетитор.</span></button>
+   <button type="button" class="v30trackcard" data-v30="track" data-track="olymp"><b>🏆 5 класс · Олимпиада</b><span>Олимпиадные задачи ВсОШ: логика, перебор, взвешивания, турниры. Варианты с обоснованиями и баллами 7 / 2 / 0.</span></button>
+   <button type="button" class="v30trackcard" data-v30="track" data-track="grade6"><b>⚡ 6 класс · Математический класс</b><span>Углублённая программа 6 маткласса: делимость и остатки, трубы и совместная работа, модули, уравнения со скобками, пропорции, графы и олимпиады.</span></button></div>
+   <p class="v30muted small">Класс можно поменять в любой момент вверху. Для нескольких детей создайте <button type="button" class="v30btn small ghost" data-v30="auth">👨‍👩‍👧 Кабинет родителя (152-ФЗ)</button> — у каждого будет свой профиль и история.</p></div>`;
   b.className='v30trackbar';
-  b.innerHTML=`<div class="v30trackrow"><span class="v30muted small">Ветка:</span>${btn('olymp')}${btn('school')}<button type="button" class="v30trk v30alarmbtn" data-v30="alarm">${v.alarm?(v.alarm.pausedAt?'⏸️ На паузе':'⏰ Идёт занятие'):'⏰ Будильник'}</button></div>${pick}`;
+  b.innerHTML=`<div class="v30trackrow"><span class="v30muted small">Класс:</span>${btn('grade3')}${btn('school')}${btn('olymp')}${btn('grade6')}<button type="button" class="v30trk" id="v36AuthBtn" data-v30="auth">${authLabel}</button><button type="button" class="v30trk v30alarmbtn" data-v30="alarm">${v.alarm?(v.alarm.pausedAt?'⏸️ На паузе':'⏰ Идёт занятие'):'⏰ Будильник'}</button></div>${pick}`;
   bindActions(b);
+}
+
+/* ---------- V36: экраны 3 класса и 6 маткласса ---------- */
+function renderGradeHome(el,p,k){
+  const v=st(p),hist=v.school||[],skills=tSkills(p);
+  const is3=k==='grade3';
+  const rows=hist.slice(0,5).map(x=>`<li>${new Date(x.ts).toLocaleDateString('ru-RU')}: <span class="v30g g${x.grade}">${x.grade}</span> ${x.score}/${x.total}</li>`).join('');
+  const cards=skills.map(s=>skillCard(s,p,{primary:'trainer',primaryLabel:'Тренировать'})).join('');
+  el.innerHTML=`${resumeCard()}
+  <div class="modebox"><h2>${is3?'🌱 3 класс · Школа России на вырост':'⚡ 6 класс · Математический класс'}</h2>
+  <p class="v30muted">${is3
+    ?'Программа 3 класса («Школа России») чуть глубже учебника: прокачиваем счёт, уравнения, задачи на части, периметр/площадь, величины, доли и смекалку — без перегрузки сложными олимпиадами. Все числа генерируются заново!'
+    :'Углублённый трек для 6 математического класса: делимость и остатки, дроби и совместная работа, модуль числа, уравнения со скобками, масштаб и концентрации, окружность/координаты и олимпиадная ветка маткласса. Все задачи с генератором!'}</p>
+  ${dailyTrainingCard(p)}
+  <div class="v30vgrid"><article class="v30vcard"><h3>📝 Контрольная (${is3?'3 класс':'6 маткласс'})</h3><p class="v30muted">8 свежесгенерированных задач по всем темам, ${is3?35:40} минут, оценка 5 / 4 / 3 / 2. Новых задач: <b>∞</b>.</p><div class="v30row"><button class="v30btn" data-v30="gradeTest" data-track="${k}" data-mode="test">📝 Писать контрольную</button><button class="v30btn ghost" data-v30="gradeTest" data-track="${k}" data-mode="practice">🧠 С подсказками</button></div></article>
+  <article class="v30vcard"><h3>🤖 Тренер</h3><p class="v30muted">Подберёт слабую тему, объяснит метод на примере и даст похожие задачи с репетитором.</p><div class="v30row"><button class="v30btn" data-v30="go" data-to="adaptive">Открыть тренера</button></div></article></div>
+  ${rows?`<h3>📜 Последние контрольные</h3><ul class="v30hist">${rows}</ul>`:''}
+  <h3>${is3?'📘 Темы 3 класса (на вырост)':'📘 Темы 6 математического класса'}</h3><div class="v30skills">${cards}</div></div>`;
+  bindActions(el);
+}
+function startGradeTest(k,mode){
+  if(!GEN)return;
+  if(!confirmReplace())return;
+  const p=P();if(track(p)!==k){st(p).track=k;st(p).grade=k==='grade3'?3:6;SAVE(p)}
+  const sks=SKILLS.filter(s=>s.track===k&&GEN.has(s.id));
+  const items=[],usedText=new Set();
+  const plan=[1,1,2,2,2,2,3,3];
+  for(let idx=0;idx<8;idx++){
+    const sk=sks[idx%sks.length].id,lvl=plan[idx];
+    for(let tries=0;tries<10;tries++){
+      const cand=GEN.make(sk,lvl);
+      if(cand&&!cand.errorFind&&!usedText.has(cand.text)){usedText.add(cand.text);items.push({t:registerTask(cand),review:false});break}
+    }
+  }
+  const test=mode!=='practice';
+  newSession({kind:'school',mode:test?'olympiad':'practice',minutes:k==='grade3'?35:40,title:`📝 Контрольная (${k==='grade3'?'3 кл.':'6 маткл.'}) · ${test?'на оценку':'с подсказками'}`,variant:k,items,back:'variants'});
+}
+
+/* ---------- V36: Личный кабинет родителя (152-ФЗ) и профили детей ---------- */
+function openAuthModal(tab){
+  if(!AUTH)return;
+  const sess=AUTH.getSession();
+  if(!sess){
+    const isLogin=tab==='login';
+    modal(`<h2>👨‍👩‍👧 Личный кабинет родителя</h2>
+      <p class="v30muted small">По закону 152-ФЗ кабинет создаёт родитель (18+). Внутри можно завести до 5 профилей детей (никнейм, класс 3/5/6, аватар — без ФИО и фото), чтобы у каждого сохранялся свой прогресс и история.</p>
+      <div class="v36tabs">
+        <button type="button" class="v30chip${!isLogin?' on':''}" id="v36TabReg">Регистрация (18+)</button>
+        <button type="button" class="v30chip${isLogin?' on':''}" id="v36TabLog">Вход</button>
+      </div>
+      <div id="v36AuthErr" class="v36err hidden"></div>
+      <form class="v36form" id="v36AuthForm">
+        <input type="email" id="v36Email" placeholder="Email родителя" required autocomplete="email">
+        <input type="password" id="v36Pw" placeholder="Пароль (от 8 символов)" required autocomplete="${isLogin?'current-password':'new-password'}">
+        ${isLogin?'':`
+        <label class="v36chk"><input type="checkbox" id="v36Adult"><span><b>Мне исполнилось 18 лет</b>, я родитель или законный представитель ребёнка (обязательно по 152-ФЗ).</span></label>
+        <label class="v36chk"><input type="checkbox" id="v36Consent"><span>Даю <a href="../learning/legal/consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> в соответствии с <a href="../learning/legal/privacy.html" target="_blank" rel="noopener">Политикой конфиденциальности</a> (обязательно).</span></label>
+        <label class="v36chk"><input type="checkbox" id="v36Offer"><span>Принимаю условия <a href="../learning/legal/offer.html" target="_blank" rel="noopener">оферты</a> (обязательно).</span></label>
+        <label class="v36chk"><input type="checkbox" id="v36Mkt"><span>Согласен(на) получать полезные письма и новости о тренажёре (необязательно).</span></label>`}
+        <div class="actions"><button type="submit" class="v30btn big" id="v36Submit">${isLogin?'Войти в кабинет':'Создать кабинет родителя'}</button><button type="button" class="v30btn ghost" data-close>Отмена</button></div>
+      </form>`);
+    $('v36TabReg').onclick=()=>openAuthModal('reg');
+    $('v36TabLog').onclick=()=>openAuthModal('login');
+    $('v36AuthForm').onsubmit=async e=>{
+      e.preventDefault();
+      const err=$('v36AuthErr');err.classList.add('hidden');
+      try{
+        const email=$('v36Email').value,password=$('v36Pw').value;
+        if(isLogin){await AUTH.login({email,password})}
+        else{
+          await AUTH.register({
+            email,password,
+            adult:!!$('v36Adult').checked,
+            consentPd:!!$('v36Consent').checked,
+            acceptOffer:!!$('v36Offer').checked,
+            marketing:!!$('v36Mkt').checked
+          });
+        }
+        renderTrackBar();openAuthModal();
+      }catch(ex){err.textContent=ex.message||String(ex);err.classList.remove('hidden')}
+    };
+    return;
+  }
+  const u=sess.user,chList=u.children||[],actCh=AUTH.activeChild();
+  const childRows=chList.map(c=>{
+    const on=actCh&&actCh.childId===c.childId;
+    let solved=0;
+    try{const pr=JSON.parse(localStorage.getItem('ol5progress_'+c.childId)||'{}');solved=Object.values((pr.v30&&pr.v30.skills)||{}).reduce((a,x)=>a+(x.n||0),0)}catch(e){}
+    const gLabel=c.grade===3?'3 класс · Школа России':c.grade===6?'6 класс · Маткласс':'5 класс · Виленкин + Олимпиада';
+    return `<div class="v36child${on?' on':''}">
+      <div><b>${esc(c.avatar||'⭐')} ${esc(c.nick)}</b><br><small class="v30muted">${gLabel} · решено задач: ${solved}</small></div>
+      <div class="v30row">${on?'<span class="v30tag green">активен</span>':`<button type="button" class="v30btn small" data-v36pick="${esc(c.childId)}">Выбрать</button>`}<button type="button" class="v30btn small ghost" data-v36del="${esc(c.childId)}">✕</button></div>
+    </div>`;
+  }).join('');
+  let selAv=AUTH.AVATARS[0];
+  modal(`<h2>👨‍👩‍👧 Кабинет родителя</h2>
+    <p class="v30muted small">Аккаунт: <b>${esc(u.email)}</b> · Хранение: ${AUTH.isCloud()?'Облако в РФ (Yandex Cloud)':'Локально в браузере (готово к облаку)'}.</p>
+    <h3>Профили детей (${chList.length}/${AUTH.MAX_CHILDREN})</h3>
+    ${childRows||'<p class="v30muted small">Добавьте профиль ребёнка ниже — у каждого ребёнка будет свой класс и отдельная история прогресса.</p>'}
+    ${chList.length<AUTH.MAX_CHILDREN?`
+    <form class="v36form" id="v36AddChild" style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0">
+      <b>➕ Добавить профиль ребёнка (без ФИО и фото)</b>
+      <div id="v36ChildErr" class="v36err hidden"></div>
+      <input type="text" id="v36Nick" maxlength="24" placeholder="Никнейм ребёнка (например, Лев или Космос)" required>
+      <select id="v36Grade">
+        <option value="3">🌱 3 класс — Школа России на вырост</option>
+        <option value="5" selected>🚀 5 класс — Виленкин + Олимпиада</option>
+        <option value="6">⚡ 6 класс — Математический класс (углублённый)</option>
+      </select>
+      <div class="v36av" id="v36AvList">${AUTH.AVATARS.map((a,idx)=>`<button type="button" class="${idx===0?'on':''}" data-av="${a}">${a}</button>`).join('')}</div>
+      <button type="submit" class="v30btn" id="v36AddBtn">Добавить профиль</button>
+    </form>`:''}
+    <div class="actions" style="margin-top:14px;padding-top:10px;border-top:1px solid #e2e8f0">
+      <button type="button" class="v30btn small ghost" id="v36Export">📥 Выгрузить мои данные (152-ФЗ)</button>
+      <button type="button" class="v30btn small ghost" id="v36Logout">🚪 Выйти</button>
+      <button type="button" class="v30btn small ghost" id="v36Revoke" style="color:#991b1b">🗑️ Отозвать согласие и удалить</button>
+      <button type="button" class="v30btn small" data-close>Готово</button>
+    </div>`);
+  const m=$('v30Modal');
+  m.querySelectorAll('[data-av]').forEach(b=>{b.onclick=()=>{selAv=b.dataset.av;m.querySelectorAll('[data-av]').forEach(x=>x.classList.remove('on'));b.classList.add('on')}});
+  m.querySelectorAll('[data-v36pick]').forEach(b=>{b.onclick=()=>{
+    AUTH.selectChild(b.dataset.v36pick);S=null;closeModal();renderTrackBar();window.showHome('variants');
+  }});
+  m.querySelectorAll('[data-v36del]').forEach(b=>{b.onclick=async()=>{
+    if(!confirm('Удалить профиль ребёнка и его прогресс?'))return;
+    await AUTH.deleteChild(b.dataset.v36del);S=null;renderTrackBar();openAuthModal();
+  }});
+  const cf=$('v36AddChild');
+  if(cf)cf.onsubmit=async e=>{
+    e.preventDefault();const err=$('v36ChildErr');err.classList.add('hidden');
+    try{
+      await AUTH.addChild({nick:$('v36Nick').value,grade:+$('v36Grade').value,avatar:selAv});
+      S=null;renderTrackBar();window.showHome('variants');openAuthModal();
+    }catch(ex){err.textContent=ex.message||String(ex);err.classList.remove('hidden')}
+  };
+  $('v36Export').onclick=()=>{
+    const data=AUTH.exportMyData();if(!data)return;
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='zvezdochet-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  $('v36Logout').onclick=async()=>{await AUTH.logout();S=null;closeModal();renderTrackBar();window.showHome('variants')};
+  $('v36Revoke').onclick=async()=>{
+    if(!confirm('Отозвать согласие на обработку ПД и полностью удалить аккаунт родителя и все профили детей?'))return;
+    await AUTH.revokeAndDelete();S=null;closeModal();renderTrackBar();window.showHome('variants');
+  };
 }
 
 /* ---------- V34: школьная ветка — контрольные с оценкой ---------- */
@@ -4737,7 +4941,7 @@ function selfTest(){
   for(let n=1;n<=VARIANT_COUNT;n++){const v=variantTasks(n);if(v.length!==VARIANT_SIZE)out.push('вариант '+n+': '+v.length+' задач');if(new Set(v.map(t=>t.skill)).size<7)out.push('вариант '+n+': мало разных навыков')}
   for(const t of TASKS){if((t.type==='choice'||t.type==='multi')&&!(t.options||[]).length)out.push('нет вариантов ответа '+t.id);if(t.type==='choice'&&!t.options.includes(t.answer))out.push('ответа нет среди вариантов '+t.id);if(t.type==='multi'&&!t.answer.split(';').every(a=>t.options.includes(a)))out.push('ответа нет среди вариантов '+t.id);if(t.type==='match'&&(t.answer.split('|').length!==t.rows.length||!t.answer.split('|').every(a=>t.options.includes(a))))out.push('сопоставление '+t.id)}
   if(DIAG.length!==10)out.push('диагностика: '+DIAG.length);
-  for(const s of SKILLS){const n=TRAIN.filter(t=>t.skill===s.id).length;if(n<9)out.push('мало задач в навыке '+s.id+': '+n);for(const ex of s.lesson.examples)if(texts.has(norm(ex.text)))out.push('пример урока совпадает с задачей: '+s.id)}
+  for(const s of SKILLS){const n=TRAIN.filter(t=>t.skill===s.id).length;if(n<9&&!(GEN&&GEN.has(s.id)))out.push('мало задач в навыке '+s.id+': '+n);for(const ex of s.lesson.examples)if(texts.has(norm(ex.text)))out.push('пример урока совпадает с задачей: '+s.id)}
   if(dupId)out.push('дубли ID: '+dupId);if(dupText)out.push('дубли формулировок: '+dupText);
   return {ok:!out.length,problems:out,tasks:TASKS.length,train:TRAIN.length};
 }
