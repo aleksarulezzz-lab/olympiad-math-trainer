@@ -9,7 +9,7 @@ let failed=0,passed=0;
 function ok(cond,msg){if(cond){passed++;console.log('  ✓',msg)}else{failed++;console.log('  ✗',msg)}}
 
 (async()=>{
-  const browser=await chromium.launch();
+  const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{});
   const page=await browser.newPage({viewport:{width:1100,height:900}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const dialogs=[];let dialogAnswer=true;
@@ -411,6 +411,84 @@ function ok(cond,msg){if(cond){passed++;console.log('  ✓',msg)}else{failed++;c
     await pg.click('#v30TrackBar [data-v30="alarm"]');await pg.clock.runFor(100);await pg.click('#v30AlStart');await pg.clock.runFor(1200);
     await pg.click('#v30AlarmPill');await pg.clock.runFor(100);await pg.click('#v30AlStop');await pg.clock.runFor(100);
     ok((await pg.textContent('#v30AlarmTitle')).includes('Занятие закончено')&&(await pg.evaluate(()=>window.getP().v30.alarms[0].early)),'занятие можно закончить досрочно');
+    await pg.click('#v30Modal [data-close]');await pg.clock.runFor(100);
+
+    console.log('15. V35: пауза будильника и Тренировка дня с генератором');
+    // пауза будильника: время не идёт на паузе, после снятия паузы — продолжает идти
+    await pg.click('#v30TrackBar [data-v30="alarm"]');await pg.clock.runFor(100);await pg.click('#v30AlStart');await pg.clock.runFor(5000);
+    await pg.click('#v30AlarmPill');await pg.clock.runFor(100);
+    await pg.click('#v30AlPause');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v30AlarmPill')).includes('пауза'),'пилюля показывает статус паузы');
+    const pausedTxt1=await pg.textContent('#v30AlarmPill');
+    await pg.clock.runFor(120000); // прошло 2 минуты на паузе — время не должно сдвинуться и будильник не звонит
+    const pausedTxt2=await pg.textContent('#v30AlarmPill');
+    ok(pausedTxt1===pausedTxt2&&!(await vis('#v30Modal .v30alarmsum')),'на паузе таймер стоит на месте и не звонит');
+    await pg.click('#v30AlResume');await pg.clock.runFor(2000);
+    ok(!(await pg.textContent('#v30AlarmPill')).includes('пауза'),'после снятия паузы таймер продолжает идти');
+    await pg.click('#v30AlarmPill');await pg.clock.runFor(100);await pg.click('#v30AlStop');await pg.clock.runFor(100);
+    await pg.click('#v30Modal [data-close]');await pg.clock.runFor(100);
+
+    // Тренировка дня: 9 сгенерированных задач + восстановление после перезагрузки
+    await pg.click('#tabAdaptive');await pg.clock.runFor(150);
+    ok(await vis('#v35DailyCard [data-v30="daily"]'),'в тренере есть карточка «Тренировка дня»');
+    await pg.click('#v35DailyCard [data-v30="daily"]');await pg.clock.runFor(200);
+    const dailyCount=await pg.$$eval('#v30Tasks .task',x=>x.length);
+    ok(dailyCount===9,'Тренировка дня запускает 9 сгенерированных задач (получено '+dailyCount+')');
+    const dailyHasStar=await pg.$$eval('#v30Tasks .v35star',x=>x.length>0);
+    ok(dailyHasStar,'в Тренировке дня есть олимпиадная задача «на вырост»');
+    await pg.reload();await pg.clock.runFor(800);
+    await pg.click('#tabAdaptive');await pg.clock.runFor(150);
+    await pg.click('#v30Trainer [data-v30="resume"]');await pg.clock.runFor(200);
+    ok((await pg.$$eval('#v30Tasks .task',x=>x.length))===9,'сгенерированные задачи Тренировки дня восстанавливаются после перезагрузки');
+
+    // Сократовский репетитор: вопрос -> подсказка 1 -> подсказка 2 -> похожий пример на других числах -> ошибка -> объясни своими словами
+    await pg.click('[data-v35tutor="0"]');await pg.clock.runFor(100);
+    const tut0=await pg.textContent('#v35tut0');
+    ok(tut0.includes('Как ты думаешь, что здесь нужно сделать?'),'репетитор начинает с вопроса «Как ты думаешь, что здесь нужно сделать?»');
+    await pg.fill('#v35tinp0','сначала умножить');await pg.click('#v35tsend0');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v35tut0')).includes('Подсказка 1'),'после ответа ребёнка репетитор даёт Подсказку 1 и один вопрос');
+    await pg.click('#v35thint0');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v35tut0')).includes('Подсказка 2'),'по второму запросу репетитор даёт Подсказку 2');
+    await pg.click('#v35thint0');await pg.clock.runFor(100);
+    const tut3=await pg.textContent('#v35tut0');
+    ok(tut3.includes('Похожий пример (на других числах)')&&tut3.includes('вернёмся к нашей задаче'),'на 3-й раз репетитор разбирает похожий пример на других числах и возвращает к задаче');
+    // ошибка после подсказок -> репетитор задаёт наводящий вопрос
+    await pg.fill('#v30a0','999999');await pg.click('#v30c0');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v35tut0')).includes('999999'),'при ошибке репетитор задаёт наводящий вопрос по ошибке');
+    // верный ответ -> просьба объяснить своими словами
+    const ans0=await pg.evaluate(()=>{const id=window.getP().v30.active.ids[0];return V30.tasks.find(t=>t.id===id).answer});
+    await pg.fill('#v30a0',String(ans0));await pg.click('#v30c0');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v30f0')).includes('Объясни своими словами'),'после верного ответа просит объяснить своими словами');
+    await pg.fill('#v35exp0','Сначала сделал умножение и деление, потом сложил');await pg.click('[data-v35exp="0"]');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v30f0')).includes('Твоё объяснение'),'объяснение своими словами сохраняется и хвалит ребёнка');
+
+    console.log('16. V36: 3 класс, 6 маткласс и кабинет родителя (152-ФЗ)');
+    await pg.click('#v30Back');await pg.clock.runFor(150);
+    await pg.click('#tabVariants');await pg.clock.runFor(100);
+    // 3 класс
+    await pg.click('#v30TrackBar [data-track="grade3"]');await pg.clock.runFor(150);
+    ok((await pg.textContent('#v30Variants')).includes('3 класс · Школа России на вырост'),'открывается трек 3 класса (Школа России на вырост)');
+    ok((await pg.$$eval('#v30Variants .v30skill',x=>x.length))===7,'в 3 классе 7 тем с генераторами');
+    // 6 маткласс
+    await pg.click('#v30TrackBar [data-track="grade6"]');await pg.clock.runFor(150);
+    ok((await pg.textContent('#v30Variants')).includes('6 класс · Математический класс'),'открывается трек 6 математического класса');
+    ok((await pg.$$eval('#v30Variants .v30skill',x=>x.length))===7,'в 6 матклассе 7 углублённых тем');
+    // Кабинет родителя (152-ФЗ): без галочек не пускает
+    await pg.click('#v36AuthBtn');await pg.clock.runFor(120);
+    await pg.fill('#v36Email','parent@example.com');await pg.fill('#v36Pw','secret1234');
+    await pg.click('#v36Submit');await pg.clock.runFor(100);
+    ok((await pg.textContent('#v36AuthErr')).includes('152-ФЗ')||(await pg.textContent('#v36AuthErr')).includes('18+'),'без галочки 18+ регистрация по 152-ФЗ заблокирована');
+    // Отмечаем все 3 обязательные галочки + рассылку -> регистрация проходит
+    await pg.check('#v36Adult');await pg.check('#v36Consent');await pg.check('#v36Offer');await pg.check('#v36Mkt');
+    await pg.click('#v36Submit');await pg.clock.runFor(150);
+    ok((await pg.textContent('#v30Modal')).includes('Профили детей'),'после согласий 152-ФЗ открыт кабинет родителя с профилями детей');
+    // Создаём 2 профиля: младший (3 кл.) и крестник (6 маткл.)
+    await pg.fill('#v36Nick','Младший');await pg.selectOption('#v36Grade','3');await pg.click('#v36AddBtn');await pg.clock.runFor(150);
+    await pg.fill('#v36Nick','Крестник');await pg.selectOption('#v36Grade','6');await pg.click('#v36AddBtn');await pg.clock.runFor(150);
+    ok((await pg.textContent('#v30Modal')).includes('Младший')&&(await pg.textContent('#v30Modal')).includes('Крестник'),'созданы профили для 3 класса и 6 маткласса');
+    // Переключаемся на 3-классника -> тренажёр автоматически переходит на 3 класс
+    await pg.click('#v30Modal [data-v36pick]');await pg.clock.runFor(150);
+    ok((await pg.textContent('#v36AuthBtn')).includes('Младший')&&(await pg.evaluate(()=>V30.track()))==='grade3','переключение профиля ребёнка автоматически включает его класс (3 класс)');
     await pg.close();
   }
 

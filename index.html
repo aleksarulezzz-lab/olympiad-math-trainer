@@ -2287,10 +2287,48 @@ window.V23={version:'23.0',tasks:TASKS.length,newTasks:NEWTASKS.length,deepTasks
 .v30chip.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
 .v30pill{position:fixed;right:12px;bottom:12px;z-index:9000;border:0;border-radius:999px;padding:10px 14px;background:#1e1b4b;color:#fff;font:inherit;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 .v30pill.met{background:#15803d}
+.v30pill.paused{background:#b45309;box-shadow:0 6px 20px rgba(180,83,9,.35)}
 body.v30hasPill{padding-bottom:64px}
 .v30ring{font-size:56px;text-align:center;animation:v30shake .5s ease-in-out 6}
 @keyframes v30shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
 .v30alarmsum .v30stats{margin:10px 0}
+.v35daily{background:linear-gradient(135deg,#eef2ff 0%,#f0fdf4 100%);border:2px solid #818cf8;border-radius:16px;padding:16px 18px;margin:14px 0}
+.v35daily h3{margin:6px 0 8px;font-size:19px}
+.v35steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.v35step{background:#fff;border:1px solid #c7d2fe;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:600;color:#312e81}
+.v35gen{background:#ecfeff;color:#0e7490;border-color:#a5f3fc}
+.v35star{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.v35err{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.v35barwrap{margin:10px 0;padding:10px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;overflow-x:auto}
+.v35barwrap svg{display:block;max-width:100%;height:auto}
+.v35barcap{font-size:12px;color:#475569;margin-top:4px}
+.v35mastery{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155}
+.v35mastery.m3,.v35mastery.m4{background:#dcfce7;color:#166534}
+.v35mastery.due{background:#fef3c7;color:#92400e}
+.v35tutbtn{background:#eef2ff;border-color:#818cf8;color:#312e81;font-weight:700}
+.v35tutor{margin:10px 0;padding:12px 14px;background:#f8fafc;border:2px solid #a5b4fc;border-radius:14px}
+.v35tuthead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;color:#312e81}
+.v35tutlog{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.v35msg{padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.45;max-width:92%}
+.v35msg.tutor{background:#eef2ff;color:#1e1b4b;align-self:flex-start;border-bottom-left-radius:4px}
+.v35msg.kid{background:#e0f2fe;color:#0c4a6e;align-self:flex-end;border-bottom-right-radius:4px}
+.v35excard{margin-top:8px;padding:10px 12px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;color:#1e293b}
+.v35excard ol{margin:6px 0 6px 18px;padding:0}
+.v35tutrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.v35tutrow input{flex:1;min-width:180px;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px}
+.v35explainbox{margin-top:10px;padding:10px 12px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px}
+.v35explainbox p{margin:0 0 8px;font-size:14px}
+.v36tabs{display:flex;gap:6px;margin-bottom:12px}
+.v36form{display:flex;flex-direction:column;gap:8px}
+.v36form input[type="email"],.v36form input[type="password"],.v36form input[type="text"],.v36form select{padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;font:inherit;font-size:15px}
+.v36chk{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4;cursor:pointer}
+.v36chk input{margin-top:3px;width:16px;height:16px;flex:0 0 auto}
+.v36err{padding:8px 10px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:13px;font-weight:600;border:1px solid #fecaca}
+.v36child{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:12px;margin-bottom:8px;background:#fff}
+.v36child.on{border-color:#4f46e5;background:#eef2ff}
+.v36av{display:flex;flex-wrap:wrap;gap:4px}
+.v36av button{border:1.5px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer}
+.v36av button.on{border-color:#4f46e5;background:#eef2ff}
 </style>
 <script id="v30-bank">
 /* ============================================================
@@ -3462,6 +3500,10 @@ Q('NG10','s_neg',3,'Цепочка знаков','Вычислите: (−2) · 
 );
 })();
 </script>
+<script src="v35-generators.js"></script>
+<script src="v36-grades.js"></script>
+<script src="v35-tutor.js"></script>
+<script src="v36-auth.js"></script>
 <script id="v30-engine">
 /* ============================================================
    V30 — ЕДИНЫЙ ДВИЖОК ОБУЧЕНИЯ
@@ -3480,11 +3522,17 @@ Q('NG10','s_neg',3,'Цепочка знаков','Вычислите: (−2) · 
 if(window.__V30Ready)return;window.__V30Ready=true;
 
 /* ---------- данные ---------- */
+const GEN=window.V35_GEN||null;
+const TUTOR=window.V35_TUTOR||null;
+const AUTH=window.V36_AUTH||null;
 const SKILLS=window.V30_SKILLS||[];
 const SK=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
 const DIFF={1:'лёгкая',2:'средняя',3:'повышенная',4:'олимпиадная'};
-const TASKS=(window.V30_TASKS||[]).map(t=>({...t,topic:SK[t.skill]?SK[t.skill].name:t.skill,skillName:SK[t.skill]?SK[t.skill].name:t.skill,difficulty:DIFF[t.lvl]||'средняя',placeholder:t.ph||(/^-?\d+$/.test(t.answer)?'Введите число':'Введите ответ')}));
+const normalizeTask=t=>({...t,topic:SK[t.skill]?SK[t.skill].name:t.skill,skillName:SK[t.skill]?SK[t.skill].name:t.skill,difficulty:DIFF[t.lvl]||'средняя',placeholder:t.ph||(/^-?\d+$/.test(String(t.answer))?'Введите число':'Введите ответ')});
+const TASKS=(window.V30_TASKS||[]).map(normalizeTask);
 const BYID=new Map(TASKS.map(t=>[t.id,t]));
+function registerTask(t){if(!t)return null;const n=normalizeTask(t);if(!BYID.has(n.id)){BYID.set(n.id,n);TASKS.push(n)}return BYID.get(n.id)}
+function restoreGenTasks(a){if(a&&Array.isArray(a.genTasks))a.genTasks.forEach(registerTask)}
 const TRAIN=TASKS.filter(t=>t.pool==='train');
 const VARIANT_COUNT=7,VARIANT_SIZE=8;
 // V31: варианты по образцу ВсОШ — 8 задач в порядке, как на олимпиаде
@@ -3492,11 +3540,15 @@ const VARIANT_COUNT=7,VARIANT_SIZE=8;
 // V33: варианты 6 и 7 повышенной сложности (id V33-n-k)
 const variantTasks=n=>TASKS.filter(t=>t.pool==='variant'&&['V31-','V32-','V33-'].some(x=>t.id.startsWith(x+n+'-'))).sort((a,b)=>+a.id.split('-').pop()-+b.id.split('-').pop());
 const DIAG=TASKS.filter(t=>t.pool==='diag');
-// V34: две ветки. Олимпиадная — прежние навыки; «Школа на шаг вперёд» — навыки с track:'school'.
-// Тренер, темы, разминка и карта навыков работают только с навыками выбранной ветки.
-const TRACKS={olymp:{icon:'🏆',name:'Олимпиада'},school:{icon:'🚀',name:'Школа на шаг вперёд'}};
-const skillTrack=s=>s&&s.track==='school'?'school':'olymp';
-function track(p){return st(p||P()).track==='school'?'school':'olymp'}
+// V34/V36: 4 трека — 3 класс (Школа России на вырост), 5 класс (Школа / Олимпиада), 6 класс (Маткласс).
+const TRACKS={
+  grade3:{icon:'🌱',name:'3 класс',short:'3 кл.'},
+  school:{icon:'🚀',name:'Школа на шаг вперёд',short:'5 кл. Школа'},
+  olymp:{icon:'🏆',name:'Олимпиада',short:'5 кл. Олимпиада'},
+  grade6:{icon:'⚡',name:'6 маткласс',short:'6 маткл.'}
+};
+const skillTrack=s=>s&&s.track?s.track:'olymp';
+function track(p){const k=st(p||P()).track;return TRACKS[k]?k:'olymp'}
 function tSkills(p){const k=track(p);return SKILLS.filter(s=>skillTrack(s)===k)}
 function tTrain(p){const k=track(p);return TRAIN.filter(t=>skillTrack(SK[t.skill])===k)}
 
@@ -3505,12 +3557,13 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const now=()=>Date.now();
 const DAY=86400000;
+const SRS_DAYS=[1,3,7,14,30];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function P(){try{const p=typeof window.getP==='function'?window.getP():{};return p&&typeof p==='object'?p:{}}catch(e){return {}}}
-function SAVE(p){try{if(typeof window.setP==='function')window.setP(p)}catch(e){}}
+function SAVE(p){try{if(typeof window.setP==='function')window.setP(p)}catch(e){}try{if(AUTH&&AUTH.isCloud())AUTH.syncProgressToCloud(p)}catch(e){}}
 function st(p){
   const v=p.v30=p.v30&&typeof p.v30==='object'?p.v30:{};
-  v.seen=v.seen||{};v.res=v.res||{};v.skills=v.skills||{};v.variants=v.variants||{};v.lessons=v.lessons||{};
+  v.seen=v.seen||{};v.res=v.res||{};v.skills=v.skills||{};v.variants=v.variants||{};v.lessons=v.lessons||{};v.srs=v.srs||{};
   return v;
 }
 function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1===1)return a;return c}
@@ -3577,9 +3630,25 @@ function recordOutcome(t,outcome,hintsUsed){
   const p=P(),v=st(p);
   const s=v.skills[t.skill]=v.skills[t.skill]||{n:0,ind:0,ast:0,wrong:0,recent:[],last:0};
   s.n++;s[outcome]++;s.recent.push(outcome==='ind'?1:outcome==='ast'?0.5:0);if(s.recent.length>10)s.recent=s.recent.slice(-10);s.last=now();
+  // V35: интервальное повторение (SRS) и уровень мастерства 0..4
+  const sr=v.srs[t.skill]=v.srs[t.skill]||{box:0,streak:0,nextDue:0};
+  if(outcome==='ind'){sr.streak=(sr.streak||0)+1;if(sr.box===0||sr.streak>=2){sr.box=Math.min(4,(sr.box||0)+1);sr.streak=0}sr.nextDue=now()+SRS_DAYS[sr.box]*DAY}
+  else if(outcome==='ast'){sr.streak=0;sr.nextDue=now()+DAY}
+  else{sr.streak=0;sr.box=Math.max(0,(sr.box||0)-1);sr.nextDue=now()+Math.round(DAY/2)}
   v.res[t.id]={o:outcome,ts:now()};logOutcome(v,t,outcome);
   SAVE(p);
   try{if(typeof window.record==='function')window.record(t,outcome!=='wrong',hintsUsed||0)}catch(e){}
+}
+function srsInfo(id,p){
+  const sr=st(p||P()).srs[id];
+  if(!sr)return {box:0,nextDue:0,due:false,streak:0};
+  return {box:sr.box||0,nextDue:sr.nextDue||0,due:!!(sr.nextDue&&sr.nextDue<=now()),streak:sr.streak||0};
+}
+function dueSkills(p,skillsList){
+  p=p||P();const list=skillsList||tSkills(p);
+  return list.map(s=>({skill:s.id,info:skillInfo(s.id,p),srs:srsInfo(s.id,p)}))
+    .filter(x=>x.info.n>0&&(x.srs.due||x.info.last<now()-3*DAY))
+    .sort((a,b)=>(a.srs.nextDue||0)-(b.srs.nextDue||0));
 }
 function skillInfo(id,p){
   const s=st(p||P()).skills[id];if(!s||!s.n)return {n:0,rate:null,ind:0,ast:0,wrong:0};
@@ -3605,16 +3674,30 @@ function level(p){
 const PLAN={1:[1,1,2,2,2],2:[1,2,2,2,3],3:[2,3,3,3,4]};
 const VPLAN={1:[1,1,2,2,2,2,3,3],2:[1,2,2,2,3,3,3,3],3:[2,2,3,3,3,3,4,4]};
 
-/* ---------- подбор задач без повторов ---------- */
+/* ---------- подбор задач без повторов (+ V35 генератор новых чисел) ---------- */
 function freshOf(pool,p){const s=st(p).seen;return pool.filter(t=>!s[t.id])}
 function pickForSkill(skill,plan,p){
   p=p||P();const v=st(p);const pool=TRAIN.filter(t=>t.skill===skill);
-  let fresh=shuffle(freshOf(pool,p));const out=[];
+  let fresh=shuffle(freshOf(pool,p));const out=[],usedText=new Set();
   for(const d of plan){
     let i=fresh.findIndex(t=>t.lvl===d);if(i<0)i=fresh.findIndex(t=>Math.abs(t.lvl-d)===1);if(i<0&&fresh.length)i=0;
-    if(i>=0){out.push({t:fresh[i],review:false});fresh.splice(i,1)}
+    if(i>=0){out.push({t:fresh[i],review:false});usedText.add(fresh[i].text);fresh.splice(i,1)}
   }
-  if(out.length<plan.length){ // свежие закончились — повторяем задачи с ошибками, давно увиденные
+  // V35: если статические задачи кончились — генерируем свежие задачи с новыми числами (невозможно выучить по памяти!)
+  if(out.length<plan.length&&GEN&&GEN.has(skill)){
+    const hadErrors=!!(v.skills[skill]&&v.skills[skill].wrong>0);
+    while(out.length<plan.length){
+      const d=plan[out.length]||2;
+      let gt=null;
+      for(let tries=0;tries<8;tries++){
+        const cand=GEN.make(skill,d);
+        if(cand&&!usedText.has(cand.text)){gt=registerTask(cand);usedText.add(cand.text);break}
+      }
+      if(!gt)break;
+      out.push({t:gt,review:hadErrors});
+    }
+  }
+  if(out.length<plan.length){ // для навыков без генератора — повтор задач с ошибками
     const used=new Set(out.map(x=>x.t.id));
     const rev=pool.filter(t=>!used.has(t.id)&&v.seen[t.id]).sort((a,b)=>{const ra=v.res[a.id],rb=v.res[b.id];const wa=ra&&ra.o!=='ind'?0:1,wb=rb&&rb.o!=='ind'?0:1;return wa-wb||(v.seen[a.id]-v.seen[b.id])});
     for(const t of rev){if(out.length>=plan.length)break;out.push({t,review:true})}
@@ -3733,19 +3816,23 @@ function act(a,d){
     case 'warm':return startWarm();
     case 'review':return startReview();
     case 'diag':return startDiag();
+    case 'daily':return startDailyTraining();
     case 'go':return window.showHome(d.to);
     case 'nextVariant':return goNextVariant(+d.n);
     case 'school':return startSchoolTest(d.mode);
+    case 'gradeTest':return startGradeTest(d.track,d.mode);
     case 'track':return setTrack(d.track);
     case 'alarm':return openAlarm();
+    case 'auth':return openAuthModal();
   }
 }
 function currentTabFor(){const t=document.querySelector('#home .tabs .tab.active');const m=t&&TABS.find(x=>tabId(x[0])===t.id);return m?m[0]:'variants'}
 
 /* ---------- экран «Варианты» ---------- */
 function renderVariants(){
-  const el=$('v30Variants');if(!el)return;const p=P(),v=st(p);
-  if(track(p)==='school')return renderSchool(el,p);
+  const el=$('v30Variants');if(!el)return;const p=P(),v=st(p),k=track(p);
+  if(k==='school')return renderSchool(el,p);
+  if(k==='grade3'||k==='grade6')return renderGradeHome(el,p,k);
   const freshN=freshOf(TRAIN,p).length;
   const firstTime=!overall(p).n&&!(p.diagnostic&&p.diagnostic.completed);
   const cards=[];
@@ -3765,12 +3852,48 @@ function renderVariants(){
   bindActions(el);
 }
 
+/* ---------- V35/V36: Тренировка дня (3 кл., 5 кл. Виленкин + Олимпиада, 6 маткласс) ---------- */
+function pickDailyMainSkill(p){
+  const k=track(p);
+  const pool=k==='grade3'?SKILLS.filter(s=>s.track==='grade3'&&s.id!=='g3_logic')
+    :k==='grade6'?SKILLS.filter(s=>s.track==='grade6'&&s.id!=='g6_olymp')
+    :SKILLS.filter(s=>s.track==='school'&&s.grade!==6);
+  const w=weakestSkill(p);
+  if(w&&pool.some(s=>s.id===w.skill)&&GEN&&GEN.has(w.skill))return w.skill;
+  const due=dueSkills(p,pool);
+  if(due.length)return due[0].skill;
+  const least=pool.map(s=>({skill:s.id,...skillInfo(s.id,p)})).sort((a,b)=>a.n-b.n);
+  return least[0]?least[0].skill:(k==='grade3'?'g3_mul':k==='grade6'?'g6_div':'s_arith');
+}
+function dailyTrainingCard(p){
+  if(!GEN)return '';
+  const k=track(p),mainId=pickDailyMainSkill(p),ms=SK[mainId],dueN=dueSkills(p).length;
+  const badge=k==='grade3'?'ПРОГРАММА ДНЯ · 3 КЛАСС (ШКОЛА РОССИИ НА ВЫРОСТ)':k==='grade6'?'ПРОГРАММА ДНЯ · 6 МАТКЛАСС (УГЛУБЛЁННЫЙ)':'ПРОГРАММА ДНЯ · ВИЛЕНКИН 5 КЛ. + ОЛИМПИАДА';
+  const count=k==='grade3'?8:9;
+  const lastStep=k==='grade3'?'💡 1 смекалка на вырост':k==='grade6'?'🏆 1 олимпиадная маткласса':'⭐ 1 олимпиадная на вырост';
+  const repStep=k==='grade3'?'🔀 1 повторение другой темы':'🔀 2 повторение других тем';
+  return `<div class="v35daily" id="v35DailyCard">
+    <span class="sessionBadge">${badge}</span>
+    <h3>🎯 Тренировка дня (всегда новые числа!)</h3>
+    <p class="v30muted">${count} свежих задач, которые невозможно выучить по памяти: каждая генерируется заново. Главная тема сегодня — <b>${ms.icon} ${esc(ms.name)}</b>.</p>
+    <div class="v35steps">
+      <span class="v35step">⚡ 2 разминка</span>
+      <span class="v35step">📘 4 основная тема + 🔍 найди ошибку</span>
+      <span class="v35step">${repStep}${dueN?` (${dueN} пора)`:''}</span>
+      <span class="v35step">${lastStep}</span>
+    </div>
+    <div class="v30row"><button type="button" class="v30btn big" data-v30="daily">🚀 Начать тренировку дня</button></div>
+  </div>`;
+}
+
 /* ---------- экран «Мой тренер» ---------- */
 function skillCard(s,p,opts){
-  const i=skillInfo(s.id,p),fresh=freshOf(TRAIN.filter(t=>t.skill===s.id),p).length;
+  const i=skillInfo(s.id,p),sr=srsInfo(s.id,p),fresh=freshOf(TRAIN.filter(t=>t.skill===s.id),p).length;
+  const hasGen=!!(GEN&&GEN.has(s.id));
   const pct=i.rate===null?0:Math.round(i.rate*100);
   const status=i.n<3?'<span class="v30tag gray">мало данных</span>':i.rate<0.5?'<span class="v30tag red">нужен разбор</span>':i.rate<0.75?'<span class="v30tag amber">нужна практика</span>':'<span class="v30tag green">получается</span>';
-  return `<article class="v30skill"><div class="v30skillHead"><b>${s.icon} ${esc(s.name)}</b>${status}</div><div class="v30bar"><i style="width:${pct}%"></i></div><small>${i.n?`самостоятельно ≈ ${pct}% · решено задач: ${i.n}`:'ещё не решал(а)'} · новых задач: ${fresh}</small><div class="v30row"><button class="v30btn small" data-v30="${opts.primary}" data-skill="${s.id}">${opts.primaryLabel}</button><button class="v30btn small ghost" data-v30="lesson" data-skill="${s.id}">📖 Разбор метода</button></div></article>`;
+  const mastery=i.n?`<span class="v35mastery m${sr.box}${sr.due?' due':''}">${sr.due?'⏰ повторить':'Ур. '+sr.box+'/4'}</span>`:'';
+  return `<article class="v30skill"><div class="v30skillHead"><b>${s.icon} ${esc(s.name)}</b><div>${mastery} ${status}</div></div><div class="v30bar"><i style="width:${pct}%"></i></div><small>${i.n?`самостоятельно ≈ ${pct}% · решено задач: ${i.n}`:'ещё не решал(а)'} · новых задач: ${hasGen?'∞':fresh}</small><div class="v30row"><button class="v30btn small" data-v30="${opts.primary}" data-skill="${s.id}">${opts.primaryLabel}</button><button class="v30btn small ghost" data-v30="lesson" data-skill="${s.id}">📖 Разбор метода</button></div></article>`;
 }
 function renderTrainer(){
   const el=$('v30Trainer');if(!el)return;const p=P(),o=overall(p,true),lvl=level(p),w=weakestSkill(p),e=leastExplored(p),rq=reviewQueue(p);
@@ -3780,6 +3903,7 @@ function renderTrainer(){
   else{main=`<div class="v30focus ok"><span class="sessionBadge">ОТЛИЧНО</span><h3>🎉 Явных просадок нет</h3><p>Все навыки сейчас получаются. Проверь себя в олимпиадном режиме или возьми тему посложнее.</p><div class="v30row"><button class="v30btn big" data-v30="go" data-to="variants">🏆 К вариантам</button></div></div>`}
   el.innerHTML=`${resumeCard()}<div class="modebox"><h2>🤖 Мой тренер</h2><p class="v30muted">Тренер смотрит на твои реальные решения: что получилось самостоятельно, что — с подсказкой, где были ошибки. Если тема проседает, он сначала <b>объясняет метод на примере</b>, а потом даёт похожие задачи.</p>
   <div class="v30stats"><div><b>${lvl} из 3</b><small>ступень сложности</small></div><div><b>${o.n}</b><small>задач решено</small></div><div><b>${o.ind}</b><small>самостоятельно</small></div><div><b>${o.ast}</b><small>с подсказкой</small></div></div>
+  ${dailyTrainingCard(p)}
   ${main}
   ${rq.length?`<div class="v30review"><b>🔁 Работа над ошибками:</b> ${rq.length} ${plural(rq.length,'задача ждёт','задачи ждут','задач ждут')} второй попытки. <button class="v30btn small" data-v30="review">Решить заново</button></div>`:''}
   <h3>🗺️ Карта навыков</h3><div class="v30skills">${tSkills(p).map(s=>skillCard(s,p,{primary:'trainer',primaryLabel:'Тренировать'})).join('')}</div>
@@ -3858,7 +3982,8 @@ function newSession(o){
   S={kind:o.kind,mode:o.mode,title:o.title,skill:o.skill||null,variant:o.variant||null,back:o.back||'variants',
      ids:o.items.map(x=>x.t.id),review:o.items.map(x=>!!x.review),ans:o.items.map(()=>''),notes:o.items.map(()=>''),
      st:o.items.map(()=>({tries:0,hints:0,sol:false,done:null})),why:o.items.map(()=>''),started:now(),deadline:o.mode==='olympiad'?now()+(o.minutes||45)*60000:null,
-     lesson:o.lesson||null,phase:o.lesson?'lesson':'tasks'};
+     lesson:o.lesson||null,phase:o.lesson?'lesson':'tasks',
+     genTasks:o.items.map(x=>x.t).filter(t=>t&&t.gen)};
   if(o.markSeen!==false)markSeen(S.ids.filter((id,i)=>!S.review[i]));
   // persist() читает ответы из полей на экране; поля прошлой сессии ещё в DOM — без очистки
   // их ответы попадали в новую сессию (задача с тем же номером открывалась уже «заполненной»)
@@ -3888,10 +4013,69 @@ function startTrainer(skill,opts){
   }
   const nrev=items.filter(x=>x.review).length;
   newSession({kind,mode:'practice',skill,title:`${SK[skill].icon} ${SK[skill].name}${kind==='trainer'?' · тренер':''}`,items,back:kind==='topic'?'topics':'adaptive',lesson});
-  if(nrev)setNote(`🔁 Новых задач по теме почти не осталось, поэтому ${nrev} ${plural(nrev,'задача взята','задачи взяты','задач взято')} из тех, где раньше были ошибки.`);
+  if(nrev)setNote(`🔁 Новых статических задач по теме не осталось — подобраны ${nrev} ${plural(nrev,'задача','задачи','задач')} для закрепления (с новыми числами, если у темы есть генератор).`);
+}
+function startDailyTraining(){
+  if(!GEN)return startWarm();
+  if(!confirmReplace())return;
+  const p=P(),k=track(p),mainId=pickDailyMainSkill(p);
+  const items=[],usedText=new Set();
+  const addGen=(skill,lvl,opts,review)=>{
+    for(let tries=0;tries<10;tries++){
+      const cand=GEN.make(skill,lvl,opts);
+      if(cand&&!usedText.has(cand.text)){usedText.add(cand.text);items.push({t:registerTask(cand),review:!!review});return true}
+    }
+    return false;
+  };
+  if(k==='grade3'){
+    // 3 класс «Школа России на вырост»: 8 задач (2 разминка + 4 тема + 1 повторение + 1 смекалка)
+    addGen('g3_mul',1);addGen('g3_mul',1);
+    addGen(mainId,1);addGen(mainId,2);addGen(mainId,2,{preferErrorFind:true});addGen(mainId,3);
+    const others3=SKILLS.filter(s=>s.track==='grade3'&&s.id!==mainId&&s.id!=='g3_logic'&&GEN.has(s.id));
+    const due3=dueSkills(p,others3).map(x=>x.skill);
+    const pick3=[...due3,...shuffle(others3.map(s=>s.id).filter(id=>!due3.includes(id)))][0];
+    if(pick3)addGen(pick3,2,null,due3.includes(pick3));
+    addGen('g3_logic',pickOne([1,2]),{bridgeFrom:mainId});
+    newSession({kind:'daily',mode:'practice',skill:mainId,title:`🎯 Тренировка дня (3 кл.) · ${SK[mainId].name}`,items,back:'adaptive',markSeen:false});
+    setNote('🎯 Программа дня для 3 класса: 2 разминка, 4 по основной теме (на вырост), 1 повторение и 1 задача на смекалку. Все числа новые!');
+    return;
+  }
+  if(k==='grade6'){
+    // 6 класс «Математический класс»: 9 задач (2 разминка + 4 тема + 2 интерливинг + 1 олимпиадная маткласса)
+    addGen('g6_div',1);addGen('g6_frac',1);
+    addGen(mainId,1);addGen(mainId,2);addGen(mainId,2,{preferErrorFind:true});addGen(mainId,3);
+    const others6=SKILLS.filter(s=>s.track==='grade6'&&s.id!==mainId&&s.id!=='g6_olymp'&&GEN.has(s.id));
+    const due6=dueSkills(p,others6).map(x=>x.skill);
+    const inter6=[...due6,...shuffle(others6.map(s=>s.id).filter(id=>!due6.includes(id)))].slice(0,2);
+    for(const sk of inter6)addGen(sk,2,null,due6.includes(sk));
+    addGen('g6_olymp',pickOne([1,2,3]),{bridgeFrom:mainId});
+    newSession({kind:'daily',mode:'practice',skill:mainId,title:`🎯 Тренировка дня (6 маткл.) · ${SK[mainId].name}`,items,back:'adaptive',markSeen:false});
+    setNote('🎯 Программа дня для 6 маткласса: 2 разминка, 4 по основной теме, 2 интерливинг других тем и 1 олимпиадная задача маткласса!');
+    return;
+  }
+  // 5 класс (Виленкин + Олимпиада)
+  addGen('s_arith',1);
+  addGen(Math.random()<0.5?'s_dec':'s_arith',1);
+  addGen(mainId,1);
+  addGen(mainId,2);
+  addGen(mainId,2,{preferErrorFind:true});
+  addGen(mainId,3);
+  const allSchool=SKILLS.filter(s=>s.track==='school'&&s.id!==mainId&&GEN.has(s.id));
+  const due=dueSkills(p,allSchool).map(x=>x.skill);
+  const others=shuffle(allSchool.map(s=>s.id).filter(id=>!due.includes(id)));
+  const interleave=[...due,...others].slice(0,2);
+  for(const sk of interleave)addGen(sk,2,null,due.includes(sk));
+  const bridge=GEN.bridge(mainId);
+  if(bridge)items.push({t:registerTask(bridge),review:false});
+  newSession({kind:'daily',mode:'practice',skill:mainId,title:`🎯 Тренировка дня · ${SK[mainId].name}`,items,back:'adaptive',markSeen:false});
+  setNote('🎯 Программа дня: 2 задачи на разминку, 4 по основной теме (включая «найди ошибку»), 2 на повторение других тем и 1 олимпиадная задача на вырост. Все числа сгенерированы заново!');
 }
 function startWarm(){
   if(!confirmReplace())return;const p=P();let items=pickMixed([1,1,1,2,2],p,{maxLvl:2});
+  if(items.length<5&&GEN){
+    const sks=shuffle(tSkills(p).filter(s=>GEN.has(s.id)));
+    for(const s of sks){if(items.length>=5)break;const gt=registerTask(GEN.make(s.id,items.length<3?1:2));if(gt)items.push({t:gt,review:false})}
+  }
   if(items.length<5){const used=new Set(items.map(x=>x.t.id)),v=st(p);for(const t of tTrain(p).filter(t=>t.lvl<=2&&!used.has(t.id)).sort((a,b)=>(v.seen[a.id]||0)-(v.seen[b.id]||0))){if(items.length>=5)break;items.push({t,review:true})}}
   newSession({kind:'warm',mode:'practice',title:'🔥 Разминка',items,back:'warm'});
 }
@@ -3906,6 +4090,7 @@ function startDiag(){
 function goNextVariant(n){if(n>=1&&n<VARIANT_COUNT)return startVariant(n+1,'olympiad');window.showHome('variants')}
 function resume(){
   const a=getActive();if(!a)return;
+  restoreGenTasks(a);
   if(!a.ids.every(id=>BYID.has(id))){clearActive();alert('Сохранённая работа устарела. Начни новую.');window.showHome('variants');return}
   S=a;if(!Array.isArray(S.why))S.why=S.ids.map(()=>'');
   if(S.mode==='olympiad'&&S.phase!=='why'&&S.deadline&&S.deadline<=now()){renderSession();finishSession(true);return}
@@ -3941,6 +4126,7 @@ function renderSession(){
     const r=$('v30r'+i);if(r){r.value=(S.notes&&S.notes[i])||'';r.addEventListener('input',persistSoon)}
     const c=$('v30c'+i);if(c)c.onclick=()=>checkTask(i);
     w.querySelectorAll(`[data-v30hint="${i}"]`).forEach(b=>b.onclick=()=>showHint(i,+b.dataset.n));
+    w.querySelectorAll(`[data-v35tutor="${i}"]`).forEach(b=>b.onclick=()=>openTutor(i));
     const so=$('v30s'+i);if(so)so.onclick=()=>revealSolution(i);
     restoreTaskState(t,i);
   });
@@ -3958,14 +4144,19 @@ function renderWhyPhase(){
   $('v30Back').onclick=leave;$('v30Finish').onclick=()=>finishSession(false);
   list.forEach(({i})=>{markWhy(i,S.why[i]);bindWhy(i,v=>{S.why[i]=v;markWhy(i,v);persistSoon()})});
 }
+function barModelHtml(t){return t&&t.barModel&&GEN?GEN.renderBarModelSvg(t.barModel):''}
 function taskHtml(t,i){
   const isOl=S.mode==='olympiad',isDiag=S.mode==='diag';
-  const head=`<div class="taskhead"><h2>Задача ${i+1}. ${esc(t.title)}</h2><div class="badges"><span class="badge">${esc(SK[t.skill].icon+' '+SK[t.skill].name)}</span><span class="badge">${stars(t.lvl)}</span>${SK[t.skill].grade===6?'<span class="badge v30ahead">🚀 6 класс</span>':''}${S.review[i]?'<span class="badge v30rev">🔁 повтор задачи с ошибкой</span>':''}</div></div><p>${esc(t.text)}</p>${figHtml(t)}`;
+  const revLabel=S.review[i]?(t.gen?'<span class="badge v30rev">🔁 закрепление · новые числа</span>':'<span class="badge v30rev">🔁 повтор задачи с ошибкой</span>'):'';
+  const genBadge=t.gen&&!S.review[i]?'<span class="badge v35gen">✨ новые числа</span>':'';
+  const errBadge=t.errorFind?'<span class="badge v35err">🔍 найди ошибку</span>':'';
+  const starBadge=t.bridgeFrom?'<span class="badge v35star">⭐ на вырост</span>':'';
+  const head=`<div class="taskhead"><h2>Задача ${i+1}. ${esc(t.title)}</h2><div class="badges"><span class="badge">${esc(SK[t.skill].icon+' '+SK[t.skill].name)}</span><span class="badge">${stars(t.lvl)}</span>${SK[t.skill].grade===6?'<span class="badge v30ahead">🚀 6 класс</span>':''}${starBadge}${errBadge}${genBadge}${revLabel}</div></div><p style="white-space:pre-line">${esc(t.text)}</p>${figHtml(t)}`;
   const widget=answerWidget(t,i);
   if(isOl||isDiag)return `<article class="task" id="v30t${i}">${head}${isOl?`<textarea class="answer v30draft" id="v30r${i}" placeholder="Черновик рассуждения (необязательно)"></textarea>`:''}<div class="answer-row">${widget}</div><div id="v30f${i}" class="v30saved"></div></article>`;
   return `<article class="task" id="v30t${i}">${head}<div class="answer-row v30ansrow">${widget}<button class="check" id="v30c${i}">Проверить</button></div>
-  <div class="hintbtns"><button class="hintbtn" data-v30hint="${i}" data-n="1">💡 Подсказка 1</button><button class="hintbtn" data-v30hint="${i}" data-n="2" disabled>💡 Подсказка 2</button><button class="hintbtn" data-v30hint="${i}" data-n="3" disabled>🧭 Следующий шаг</button><button class="hintbtn v30solbtn hidden" id="v30s${i}">📖 Показать разбор</button></div>
-  <div id="v30h${i}"></div><div id="v30f${i}"></div></article>`;
+  <div class="hintbtns">${TUTOR?`<button type="button" class="hintbtn v35tutbtn" data-v35tutor="${i}">🧑‍🏫 Помочь разобраться</button>`:''}<button class="hintbtn" data-v30hint="${i}" data-n="1">💡 Подсказка 1</button><button class="hintbtn" data-v30hint="${i}" data-n="2" disabled>💡 Подсказка 2</button><button class="hintbtn" data-v30hint="${i}" data-n="3" disabled>🧭 Следующий шаг</button><button class="hintbtn v30solbtn hidden" id="v30s${i}">📖 Показать разбор</button></div>
+  <div id="v35tut${i}"></div><div id="v30h${i}"></div><div id="v30f${i}"></div></article>`;
 }
 function answerWidget(t,i){
   const ty=wtype(t);
@@ -4002,10 +4193,71 @@ function showHint(i,n,silent){
   const t=BYID.get(S.ids[i]),s=S.st[i];if(s.done&&!silent)return;
   if(!silent){if(n>s.hints+1)return;s.hints=Math.max(s.hints,n)}
   const h=$('v30h'+i);if(!h)return;
-  h.innerHTML=[1,2,3].filter(k=>k<=s.hints).map(k=>`<div class="hintbox"><b>${k===3?'🧭 Следующий шаг':'💡 Подсказка '+k}</b><br>${esc(hintText(t,k))}</div>`).join('');
+  const scheme=s.hints>=2?barModelHtml(t):'';
+  h.innerHTML=[1,2,3].filter(k=>k<=s.hints).map(k=>`<div class="hintbox"><b>${k===3?'🧭 Следующий шаг':'💡 Подсказка '+k}</b><br>${esc(hintText(t,k))}</div>`).join('')+scheme;
   const art=$('v30t'+i);art.querySelectorAll('[data-v30hint]').forEach(b=>{const k=+b.dataset.n;b.disabled=!!s.done||k>s.hints+1||k<=s.hints});
   if(s.hints>=3||s.tries>=2)$('v30s'+i)?.classList.remove('hidden');
   if(!silent)persist();
+}
+function openTutor(i){
+  if(!TUTOR)return;
+  const s=S.st[i];if(s.done)return;
+  if(!s.tutor)s.tutor=TUTOR.init();
+  else s.tutor.open=true;
+  renderTutorBox(i);persist();
+}
+function renderTutorBox(i){
+  const box=$('v35tut'+i);if(!box)return;
+  const t=BYID.get(S.ids[i]),s=S.st[i],stTut=s.tutor;
+  if(!stTut||!stTut.open){box.innerHTML='';return}
+  const msgs=stTut.log.map(m=>{
+    let extra='';
+    if(m.showBarModel&&t.barModel)extra+=barModelHtml(t);
+    if(m.example){
+      const ex=m.example;
+      extra+=`<div class="v35excard"><b>📝 Похожий пример (на других числах):</b><p style="margin:6px 0">${esc(ex.text)}</p>${ex.barModel&&GEN?GEN.renderBarModelSvg(ex.barModel):''}<ol>${ex.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><b>Ответ в примере: ${esc(ex.answer)}</b></div>`;
+    }
+    return `<div class="v35msg ${m.who}">${m.who==='tutor'?'<b>🧑‍🏫 Репетитор:</b> ':''}${esc(m.text)}${extra}</div>`;
+  }).join('');
+  const nextLabel=stTut.stage===0?'Не знаю, нужна подсказка':stTut.stage===1?'Ещё небольшая подсказка':stTut.stage===2?'📝 Похожий пример на других числах':'';
+  const controls=s.done?'':`<div class="v35tutrow">
+    <input type="text" id="v35tinp${i}" autocomplete="off" placeholder="${stTut.stage===0?'Напиши, как ты думаешь, что нужно сделать...':'Напиши свою мысль или промежуточный шаг...'}">
+    <button type="button" class="v30btn small" id="v35tsend${i}">Ответить</button>
+    ${nextLabel?`<button type="button" class="v30btn small ghost" id="v35thint${i}">${nextLabel}</button>`:''}
+  </div>`;
+  box.innerHTML=`<div class="v35tutor"><div class="v35tuthead"><b>🧑‍🏫 Разбираемся вместе (шаг за шагом)</b><span class="v30muted small">готовый ответ не подсказываю</span></div><div class="v35tutlog">${msgs}</div>${controls}</div>`;
+  const go=(wantHint)=>{
+    const inp=$('v35tinp'+i),txt=inp?inp.value.trim():'';
+    if(!wantHint&&!txt){if(inp)inp.focus();return}
+    const res=TUTOR.advance(stTut,t,SK[t.skill],GEN,txt,wantHint);
+    s.tutor=res.state;
+    if(res.hintLevel>s.hints){s.hints=res.hintLevel;if(s.hints>=3)$('v30s'+i)?.classList.remove('hidden')}
+    renderTutorBox(i);persist();
+  };
+  const sb=$('v35tsend'+i),hb=$('v35thint'+i),inp=$('v35tinp'+i);
+  if(sb)sb.onclick=()=>go(false);
+  if(hb)hb.onclick=()=>go(true);
+  if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go(false)}});
+}
+function selfExplainHtml(s,i){
+  if(s.selfExplain)return `<div class="v35explainbox"><b>🗣️ Твоё объяснение:</b> «${esc(s.selfExplain)}»<p class="v30muted small" style="margin:6px 0 0">Здорово! Когда можешь объяснить решение своими словами — значит, тема действительно понята.</p></div>`;
+  return `<div class="v35explainbox"><p><b>🧑‍🏫 Отлично! Объясни своими словами, как ты дошёл(ла) до этого ответа?</b></p><div class="v35tutrow"><input type="text" id="v35exp${i}" autocomplete="off" placeholder="Например: сначала я нашёл одну долю, а потом умножил на..."><button type="button" class="v30btn small" data-v35exp="${i}">Сохранить объяснение</button></div></div>`;
+}
+function bindSelfExplain(i){
+  const btn=document.querySelector(`[data-v35exp="${i}"]`),inp=$('v35exp'+i);
+  if(!btn||!inp)return;
+  const save=()=>{
+    const txt=inp.value.trim();if(!txt){inp.focus();return}
+    const t=BYID.get(S.ids[i]),s=S.st[i];
+    s.selfExplain=txt;if(S.notes)S.notes[i]=txt;
+    const p=P(),v=st(p);v.explanations=Array.isArray(v.explanations)?v.explanations:[];
+    v.explanations.unshift({ts:now(),skill:t.skill,title:t.title,text:txt});
+    v.explanations=v.explanations.slice(0,30);SAVE(p);
+    $('v30f'+i).innerHTML=correctFb(t,s,i);
+    persist();
+  };
+  btn.onclick=save;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}});
 }
 function checkTask(i){
   if(!S||S.mode!=='practice')return;const t=BYID.get(S.ids[i]),s=S.st[i],inp=$('v30a'+i),fb=$('v30f'+i);
@@ -4014,12 +4266,17 @@ function checkTask(i){
   if(isCorrect(t,val)){
     if(t.why){s.ansOk=true;askWhy(t,i);lockTask(i);updateProgress();persist();return}
     s.done=solvedHow(t,s);recordOutcome(t,s.done,s.hints);
-    fb.innerHTML=correctFb(t,s);
-  }else if(s.tries===1){
-    fb.innerHTML='<div class="feedback incorrect"><b>✗ Пока неверно.</b> Ответ не раскрываю. Перечитай условие и проверь каждый шаг — или возьми подсказку.</div>';
+    fb.innerHTML=correctFb(t,s,i);bindSelfExplain(i);
+    if(s.tutor&&s.tutor.open)renderTutorBox(i);
   }else{
-    fb.innerHTML='<div class="feedback incorrect"><b>✗ Снова не сходится.</b> Попробуй подсказки по порядку. Если всё равно не получается — открой разбор: лучше один раз понять, чем угадывать.</div>';
-    $('v30s'+i)?.classList.remove('hidden');
+    const errQ=TUTOR?TUTOR.smartErrorQuestion(t,val):'';
+    if(s.tutor&&s.tutor.open){TUTOR.addError(s.tutor,t,val);renderTutorBox(i)}
+    if(s.tries===1){
+      fb.innerHTML=`<div class="feedback incorrect"><b>✗ Пока неверно.</b> Ответ не раскрываю.${errQ?`<br>🧑‍🏫 <i>${esc(errQ)}</i>`:' Перечитай условие и проверь каждый шаг — или возьми подсказку.'}</div>`;
+    }else{
+      fb.innerHTML=`<div class="feedback incorrect"><b>✗ Снова не сходится.</b>${errQ?` 🧑‍🏫 <i>${esc(errQ)}</i>`:' Попробуй подсказки по порядку.'} Если всё равно трудно — нажми «🧑‍🏫 Помочь разобраться» (разберём похожий пример на других числах) или открой разбор.</div>`;
+      $('v30s'+i)?.classList.remove('hidden');
+    }
   }
   lockTask(i);updateProgress();persist();
 }
@@ -4029,14 +4286,15 @@ function solvedHow(t,s){
   const retry=s.tries>1&&(t.type==='choice'||t.type==='multi');
   return s.hints||s.sol||retry||(t.why&&!s.whyOk)?'ast':'ind';
 }
-function correctFb(t,s){
+function correctFb(t,s,i){
   const retry=s.tries>1&&(t.type==='choice'||t.type==='multi');
   let head;
   if(t.why&&!s.whyOk)head=`✓ Ответ верный, но рассуждение выбрано неверно.</b><p>Верное рассуждение: «${esc(t.why[0])}»</p><p class="v30muted">На олимпиаде за верный ответ без верного объяснения дали бы 2 балла из 7.</p><b>`;
   else if(s.hints||s.sol)head='✓ Верно! Решено с подсказкой — это тоже учебная победа.';
   else if(retry)head='✓ Верно, но со второй попытки. Когда есть варианты ответа, это не считается самостоятельным решением: на олимпиаде вариантов не будет.';
   else head='✓ Верно! Решено самостоятельно.'+(t.why?' 🧩 И рассуждение верное — это полное решение на 7 баллов.':'')+(SK[t.skill].grade===6?' 🚀 Это программа 6 класса — в классе такое ещё не проходили, а ты уже умеешь!':'');
-  return `<div class="feedback correct"><b>${head}</b><details class="v30sol"><summary>Сравнить со своим решением</summary><div class="solution">${esc(t.solution)}</div></details></div>`;
+  const expBox=i!=null?selfExplainHtml(s,i):'';
+  return `<div class="feedback correct"><b>${head}</b>${expBox}<details class="v30sol"><summary>Сравнить со своим решением</summary>${barModelHtml(t)}<div class="solution">${esc(t.solution)}</div></details></div>`;
 }
 function askWhy(t,i){
   const fb=$('v30f'+i);
@@ -4046,27 +4304,29 @@ function askWhy(t,i){
 function pickWhy(i,val){
   const t=BYID.get(S.ids[i]),s=S.st[i];if(s.done||!s.ansOk)return;
   s.whyOk=val===t.why[0];s.done=solvedHow(t,s);recordOutcome(t,s.done,s.hints);
-  $('v30f'+i).innerHTML=correctFb(t,s);
+  $('v30f'+i).innerHTML=correctFb(t,s,i);bindSelfExplain(i);
+  if(s.tutor&&s.tutor.open)renderTutorBox(i);
   updateProgress();persist();
 }
 function revealSolution(i){
   const t=BYID.get(S.ids[i]),s=S.st[i];if(s.done==='ind'||s.done==='ast')return;
   if(!s.sol){s.sol=true;if(!s.done){s.done='wrong';recordOutcome(t,'wrong',s.hints)}}
-  $('v30f'+i).innerHTML=`<div class="feedback v30explain"><b>📖 Разбор</b><div class="solution">${esc(t.solution)}</div><p><b>Ответ:</b> ${esc(fmtAnswer(t,t.answer))}</p><p class="v30muted">Эта задача попадёт в «Работу над ошибками»: через некоторое время тренер предложит решить её заново — уже самостоятельно.</p></div>`;
+  $('v30f'+i).innerHTML=`<div class="feedback v30explain"><b>📖 Разбор</b>${barModelHtml(t)}<div class="solution">${esc(t.solution)}</div><p><b>Ответ:</b> ${esc(fmtAnswer(t,t.answer))}</p><p class="v30muted">Эта задача попадёт в «Работу над ошибками»: через некоторое время тренер предложит решить её заново — уже самостоятельно.</p></div>`;
   lockTask(i);updateProgress();persist();
 }
 function lockTask(i){
   const s=S.st[i],inp=$('v30a'+i),c=$('v30c'+i);
-  if(s.done||s.ansOk){if(inp)inp.disabled=true;if(c)c.disabled=true;$('v30t'+i)?.querySelectorAll('[data-v30opt],[data-v30match]').forEach(b=>b.disabled=true);$('v30t'+i)?.querySelectorAll('[data-v30hint]').forEach(b=>b.disabled=true);if(s.done!=='wrong')$('v30s'+i)?.classList.add('hidden')}
+  if(s.done||s.ansOk){if(inp)inp.disabled=true;if(c)c.disabled=true;$('v30t'+i)?.querySelectorAll('[data-v30opt],[data-v30match]').forEach(b=>b.disabled=true);$('v30t'+i)?.querySelectorAll('[data-v30hint],[data-v35tutor]').forEach(b=>b.disabled=true);if(s.done!=='wrong')$('v30s'+i)?.classList.add('hidden')}
 }
 function restoreTaskState(t,i){
   const s=S.st[i];if(S.mode!=='practice')return;
-  if(s.hints)showHint(i,s.hints,true);
+  if(s.hints&&!(s.tutor&&s.tutor.open))showHint(i,s.hints,true);
+  if(s.tutor&&s.tutor.open)renderTutorBox(i);
   if(s.tries>=2||s.hints>=3)$('v30s'+i)?.classList.remove('hidden');
   const fb=$('v30f'+i);
-  if(s.done==='ind'||s.done==='ast')fb.innerHTML=correctFb(t,s);
+  if(s.done==='ind'||s.done==='ast'){fb.innerHTML=correctFb(t,s,i);bindSelfExplain(i)}
   else if(s.ansOk)askWhy(t,i);
-  else if(s.sol)fb.innerHTML=`<div class="feedback v30explain"><b>📖 Разбор</b><div class="solution">${esc(t.solution)}</div><p><b>Ответ:</b> ${esc(fmtAnswer(t,t.answer))}</p></div>`;
+  else if(s.sol)fb.innerHTML=`<div class="feedback v30explain"><b>📖 Разбор</b>${barModelHtml(t)}<div class="solution">${esc(t.solution)}</div><p><b>Ответ:</b> ${esc(fmtAnswer(t,t.answer))}</p></div>`;
   else if(s.tries)fb.innerHTML='<div class="feedback incorrect"><b>✗ Пока неверно.</b> Попробуй ещё раз или возьми подсказку.</div>';
   lockTask(i);
 }
@@ -4300,22 +4560,175 @@ function migrate31(){
   v.migrated31=1;SAVE(p);
 }
 
-/* ---------- V34: выбор ветки ---------- */
+/* ---------- V34/V36: выбор класса / ветки и кабинет (152-ФЗ) ---------- */
 function setTrack(k){
-  const p=P(),v=st(p);v.track=k==='school'?'school':'olymp';SAVE(p);
+  const p=P(),v=st(p);
+  v.track=TRACKS[k]?k:'olymp';
+  v.grade=k==='grade3'?3:k==='grade6'?6:5;
+  SAVE(p);
   const cur=currentTabFor();window.showHome(MINE[cur]?cur:'variants');
 }
 function renderTrackBar(){
   const b=$('v30TrackBar');if(!b)return;const p=P(),v=st(p),k=track(p);
-  const tv=$('tabVariants');if(tv)tv.textContent=k==='school'?'📝 Контрольные':'🏆 Варианты';
-  const btn=id=>`<button type="button" class="v30trk${k===id?' on':''}" data-v30="track" data-track="${id}" aria-pressed="${k===id}">${TRACKS[id].icon} ${TRACKS[id].name}</button>`;
-  const pick=v.track?'':`<div class="v30trackpick" id="v30TrackPick"><h3>👋 С чего начнём?</h3><div class="v30trackgrid">
-   <button type="button" class="v30trackcard" data-v30="track" data-track="school"><b>🚀 Школа на шаг вперёд</b><span>Школьная программа 5 класса чуть сложнее учебника и темы 6 класса. Решаешь уверенно, получаешь пятёрки и видишь, что умеешь больше, чем проходят в классе.</span></button>
-   <button type="button" class="v30trackcard" data-v30="track" data-track="olymp"><b>🏆 Олимпиада</b><span>Олимпиадные задачи: логика, перебор, взвешивания, турниры. Варианты как на ВсОШ, сложность растёт постепенно.</span></button></div>
-   <p class="v30muted small">Ветку можно поменять в любой момент кнопками вверху. Если олимпиадные задачи пока даются трудно, начни со школьной ветки.</p></div>`;
+  const tv=$('tabVariants');if(tv)tv.textContent=k==='olymp'?'🏆 Варианты':'📝 Контрольные';
+  const btn=id=>`<button type="button" class="v30trk${k===id?' on':''}" data-v30="track" data-track="${id}" aria-pressed="${k===id}">${TRACKS[id].icon} ${TRACKS[id].short||TRACKS[id].name}</button>`;
+  const ch=AUTH?AUTH.activeChild():null,sess=AUTH?AUTH.getSession():null;
+  const authLabel=ch?`${ch.avatar} ${esc(ch.nick)} (${ch.grade} кл.)`:sess?'👨‍👩‍👧 Кабинет':'👤 Кабинет';
+  const pick=v.track?'':`<div class="v30trackpick" id="v30TrackPick"><h3>👋 Выбери свой класс и программу</h3><div class="v30trackgrid">
+   <button type="button" class="v30trackcard" data-v30="track" data-track="grade3"><b>🌱 3 класс · Школа России на вырост</b><span>Программа 3 класса чуть глубже учебника: умножение и деление, уравнения, задачи на части, доли и смекалка — без тяжёлых олимпиад.</span></button>
+   <button type="button" class="v30trackcard" data-v30="track" data-track="school"><b>🚀 5 класс · Школа на шаг вперёд</b><span>Учебник Виленкина 5 класса и задел 6 класса. Бесконечный генератор задач, пятёрки за контрольные и терпеливый репетитор.</span></button>
+   <button type="button" class="v30trackcard" data-v30="track" data-track="olymp"><b>🏆 5 класс · Олимпиада</b><span>Олимпиадные задачи ВсОШ: логика, перебор, взвешивания, турниры. Варианты с обоснованиями и баллами 7 / 2 / 0.</span></button>
+   <button type="button" class="v30trackcard" data-v30="track" data-track="grade6"><b>⚡ 6 класс · Математический класс</b><span>Углублённая программа 6 маткласса: делимость и остатки, трубы и совместная работа, модули, уравнения со скобками, пропорции, графы и олимпиады.</span></button></div>
+   <p class="v30muted small">Класс можно поменять в любой момент вверху. Для нескольких детей создайте <button type="button" class="v30btn small ghost" data-v30="auth">👨‍👩‍👧 Кабинет родителя (152-ФЗ)</button> — у каждого будет свой профиль и история.</p></div>`;
   b.className='v30trackbar';
-  b.innerHTML=`<div class="v30trackrow"><span class="v30muted small">Ветка:</span>${btn('olymp')}${btn('school')}<button type="button" class="v30trk v30alarmbtn" data-v30="alarm">${v.alarm?'⏰ Идёт занятие':'⏰ Будильник'}</button></div>${pick}`;
+  b.innerHTML=`<div class="v30trackrow"><span class="v30muted small">Класс:</span>${btn('grade3')}${btn('school')}${btn('olymp')}${btn('grade6')}<button type="button" class="v30trk" id="v36AuthBtn" data-v30="auth">${authLabel}</button><button type="button" class="v30trk v30alarmbtn" data-v30="alarm">${v.alarm?(v.alarm.pausedAt?'⏸️ На паузе':'⏰ Идёт занятие'):'⏰ Будильник'}</button></div>${pick}`;
   bindActions(b);
+}
+
+/* ---------- V36: экраны 3 класса и 6 маткласса ---------- */
+function renderGradeHome(el,p,k){
+  const v=st(p),hist=v.school||[],skills=tSkills(p);
+  const is3=k==='grade3';
+  const rows=hist.slice(0,5).map(x=>`<li>${new Date(x.ts).toLocaleDateString('ru-RU')}: <span class="v30g g${x.grade}">${x.grade}</span> ${x.score}/${x.total}</li>`).join('');
+  const cards=skills.map(s=>skillCard(s,p,{primary:'trainer',primaryLabel:'Тренировать'})).join('');
+  el.innerHTML=`${resumeCard()}
+  <div class="modebox"><h2>${is3?'🌱 3 класс · Школа России на вырост':'⚡ 6 класс · Математический класс'}</h2>
+  <p class="v30muted">${is3
+    ?'Программа 3 класса («Школа России») чуть глубже учебника: прокачиваем счёт, уравнения, задачи на части, периметр/площадь, величины, доли и смекалку — без перегрузки сложными олимпиадами. Все числа генерируются заново!'
+    :'Углублённый трек для 6 математического класса: делимость и остатки, дроби и совместная работа, модуль числа, уравнения со скобками, масштаб и концентрации, окружность/координаты и олимпиадная ветка маткласса. Все задачи с генератором!'}</p>
+  ${dailyTrainingCard(p)}
+  <div class="v30vgrid"><article class="v30vcard"><h3>📝 Контрольная (${is3?'3 класс':'6 маткласс'})</h3><p class="v30muted">8 свежесгенерированных задач по всем темам, ${is3?35:40} минут, оценка 5 / 4 / 3 / 2. Новых задач: <b>∞</b>.</p><div class="v30row"><button class="v30btn" data-v30="gradeTest" data-track="${k}" data-mode="test">📝 Писать контрольную</button><button class="v30btn ghost" data-v30="gradeTest" data-track="${k}" data-mode="practice">🧠 С подсказками</button></div></article>
+  <article class="v30vcard"><h3>🤖 Тренер</h3><p class="v30muted">Подберёт слабую тему, объяснит метод на примере и даст похожие задачи с репетитором.</p><div class="v30row"><button class="v30btn" data-v30="go" data-to="adaptive">Открыть тренера</button></div></article></div>
+  ${rows?`<h3>📜 Последние контрольные</h3><ul class="v30hist">${rows}</ul>`:''}
+  <h3>${is3?'📘 Темы 3 класса (на вырост)':'📘 Темы 6 математического класса'}</h3><div class="v30skills">${cards}</div></div>`;
+  bindActions(el);
+}
+function startGradeTest(k,mode){
+  if(!GEN)return;
+  if(!confirmReplace())return;
+  const p=P();if(track(p)!==k){st(p).track=k;st(p).grade=k==='grade3'?3:6;SAVE(p)}
+  const sks=SKILLS.filter(s=>s.track===k&&GEN.has(s.id));
+  const items=[],usedText=new Set();
+  const plan=[1,1,2,2,2,2,3,3];
+  for(let idx=0;idx<8;idx++){
+    const sk=sks[idx%sks.length].id,lvl=plan[idx];
+    for(let tries=0;tries<10;tries++){
+      const cand=GEN.make(sk,lvl);
+      if(cand&&!cand.errorFind&&!usedText.has(cand.text)){usedText.add(cand.text);items.push({t:registerTask(cand),review:false});break}
+    }
+  }
+  const test=mode!=='practice';
+  newSession({kind:'school',mode:test?'olympiad':'practice',minutes:k==='grade3'?35:40,title:`📝 Контрольная (${k==='grade3'?'3 кл.':'6 маткл.'}) · ${test?'на оценку':'с подсказками'}`,variant:k,items,back:'variants'});
+}
+
+/* ---------- V36: Личный кабинет родителя (152-ФЗ) и профили детей ---------- */
+function openAuthModal(tab){
+  if(!AUTH)return;
+  const sess=AUTH.getSession();
+  if(!sess){
+    const isLogin=tab==='login';
+    modal(`<h2>👨‍👩‍👧 Личный кабинет родителя</h2>
+      <p class="v30muted small">По закону 152-ФЗ кабинет создаёт родитель (18+). Внутри можно завести до 5 профилей детей (никнейм, класс 3/5/6, аватар — без ФИО и фото), чтобы у каждого сохранялся свой прогресс и история.</p>
+      <div class="v36tabs">
+        <button type="button" class="v30chip${!isLogin?' on':''}" id="v36TabReg">Регистрация (18+)</button>
+        <button type="button" class="v30chip${isLogin?' on':''}" id="v36TabLog">Вход</button>
+      </div>
+      <div id="v36AuthErr" class="v36err hidden"></div>
+      <form class="v36form" id="v36AuthForm">
+        <input type="email" id="v36Email" placeholder="Email родителя" required autocomplete="email">
+        <input type="password" id="v36Pw" placeholder="Пароль (от 8 символов)" required autocomplete="${isLogin?'current-password':'new-password'}">
+        ${isLogin?'':`
+        <label class="v36chk"><input type="checkbox" id="v36Adult"><span><b>Мне исполнилось 18 лет</b>, я родитель или законный представитель ребёнка (обязательно по 152-ФЗ).</span></label>
+        <label class="v36chk"><input type="checkbox" id="v36Consent"><span>Даю <a href="../learning/legal/consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> в соответствии с <a href="../learning/legal/privacy.html" target="_blank" rel="noopener">Политикой конфиденциальности</a> (обязательно).</span></label>
+        <label class="v36chk"><input type="checkbox" id="v36Offer"><span>Принимаю условия <a href="../learning/legal/offer.html" target="_blank" rel="noopener">оферты</a> (обязательно).</span></label>
+        <label class="v36chk"><input type="checkbox" id="v36Mkt"><span>Согласен(на) получать полезные письма и новости о тренажёре (необязательно).</span></label>`}
+        <div class="actions"><button type="submit" class="v30btn big" id="v36Submit">${isLogin?'Войти в кабинет':'Создать кабинет родителя'}</button><button type="button" class="v30btn ghost" data-close>Отмена</button></div>
+      </form>`);
+    $('v36TabReg').onclick=()=>openAuthModal('reg');
+    $('v36TabLog').onclick=()=>openAuthModal('login');
+    $('v36AuthForm').onsubmit=async e=>{
+      e.preventDefault();
+      const err=$('v36AuthErr');err.classList.add('hidden');
+      try{
+        const email=$('v36Email').value,password=$('v36Pw').value;
+        if(isLogin){await AUTH.login({email,password})}
+        else{
+          await AUTH.register({
+            email,password,
+            adult:!!$('v36Adult').checked,
+            consentPd:!!$('v36Consent').checked,
+            acceptOffer:!!$('v36Offer').checked,
+            marketing:!!$('v36Mkt').checked
+          });
+        }
+        renderTrackBar();openAuthModal();
+      }catch(ex){err.textContent=ex.message||String(ex);err.classList.remove('hidden')}
+    };
+    return;
+  }
+  const u=sess.user,chList=u.children||[],actCh=AUTH.activeChild();
+  const childRows=chList.map(c=>{
+    const on=actCh&&actCh.childId===c.childId;
+    let solved=0;
+    try{const pr=JSON.parse(localStorage.getItem('ol5progress_'+c.childId)||'{}');solved=Object.values((pr.v30&&pr.v30.skills)||{}).reduce((a,x)=>a+(x.n||0),0)}catch(e){}
+    const gLabel=c.grade===3?'3 класс · Школа России':c.grade===6?'6 класс · Маткласс':'5 класс · Виленкин + Олимпиада';
+    return `<div class="v36child${on?' on':''}">
+      <div><b>${esc(c.avatar||'⭐')} ${esc(c.nick)}</b><br><small class="v30muted">${gLabel} · решено задач: ${solved}</small></div>
+      <div class="v30row">${on?'<span class="v30tag green">активен</span>':`<button type="button" class="v30btn small" data-v36pick="${esc(c.childId)}">Выбрать</button>`}<button type="button" class="v30btn small ghost" data-v36del="${esc(c.childId)}">✕</button></div>
+    </div>`;
+  }).join('');
+  let selAv=AUTH.AVATARS[0];
+  modal(`<h2>👨‍👩‍👧 Кабинет родителя</h2>
+    <p class="v30muted small">Аккаунт: <b>${esc(u.email)}</b> · Хранение: ${AUTH.isCloud()?'Облако в РФ (Yandex Cloud)':'Локально в браузере (готово к облаку)'}.</p>
+    <h3>Профили детей (${chList.length}/${AUTH.MAX_CHILDREN})</h3>
+    ${childRows||'<p class="v30muted small">Добавьте профиль ребёнка ниже — у каждого ребёнка будет свой класс и отдельная история прогресса.</p>'}
+    ${chList.length<AUTH.MAX_CHILDREN?`
+    <form class="v36form" id="v36AddChild" style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0">
+      <b>➕ Добавить профиль ребёнка (без ФИО и фото)</b>
+      <div id="v36ChildErr" class="v36err hidden"></div>
+      <input type="text" id="v36Nick" maxlength="24" placeholder="Никнейм ребёнка (например, Лев или Космос)" required>
+      <select id="v36Grade">
+        <option value="3">🌱 3 класс — Школа России на вырост</option>
+        <option value="5" selected>🚀 5 класс — Виленкин + Олимпиада</option>
+        <option value="6">⚡ 6 класс — Математический класс (углублённый)</option>
+      </select>
+      <div class="v36av" id="v36AvList">${AUTH.AVATARS.map((a,idx)=>`<button type="button" class="${idx===0?'on':''}" data-av="${a}">${a}</button>`).join('')}</div>
+      <button type="submit" class="v30btn" id="v36AddBtn">Добавить профиль</button>
+    </form>`:''}
+    <div class="actions" style="margin-top:14px;padding-top:10px;border-top:1px solid #e2e8f0">
+      <button type="button" class="v30btn small ghost" id="v36Export">📥 Выгрузить мои данные (152-ФЗ)</button>
+      <button type="button" class="v30btn small ghost" id="v36Logout">🚪 Выйти</button>
+      <button type="button" class="v30btn small ghost" id="v36Revoke" style="color:#991b1b">🗑️ Отозвать согласие и удалить</button>
+      <button type="button" class="v30btn small" data-close>Готово</button>
+    </div>`);
+  const m=$('v30Modal');
+  m.querySelectorAll('[data-av]').forEach(b=>{b.onclick=()=>{selAv=b.dataset.av;m.querySelectorAll('[data-av]').forEach(x=>x.classList.remove('on'));b.classList.add('on')}});
+  m.querySelectorAll('[data-v36pick]').forEach(b=>{b.onclick=()=>{
+    AUTH.selectChild(b.dataset.v36pick);S=null;closeModal();renderTrackBar();window.showHome('variants');
+  }});
+  m.querySelectorAll('[data-v36del]').forEach(b=>{b.onclick=async()=>{
+    if(!confirm('Удалить профиль ребёнка и его прогресс?'))return;
+    await AUTH.deleteChild(b.dataset.v36del);S=null;renderTrackBar();openAuthModal();
+  }});
+  const cf=$('v36AddChild');
+  if(cf)cf.onsubmit=async e=>{
+    e.preventDefault();const err=$('v36ChildErr');err.classList.add('hidden');
+    try{
+      await AUTH.addChild({nick:$('v36Nick').value,grade:+$('v36Grade').value,avatar:selAv});
+      S=null;renderTrackBar();window.showHome('variants');openAuthModal();
+    }catch(ex){err.textContent=ex.message||String(ex);err.classList.remove('hidden')}
+  };
+  $('v36Export').onclick=()=>{
+    const data=AUTH.exportMyData();if(!data)return;
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='zvezdochet-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  $('v36Logout').onclick=async()=>{await AUTH.logout();S=null;closeModal();renderTrackBar();window.showHome('variants')};
+  $('v36Revoke').onclick=async()=>{
+    if(!confirm('Отозвать согласие на обработку ПД и полностью удалить аккаунт родителя и все профили детей?'))return;
+    await AUTH.revokeAndDelete();S=null;closeModal();renderTrackBar();window.showHome('variants');
+  };
 }
 
 /* ---------- V34: школьная ветка — контрольные с оценкой ---------- */
@@ -4325,17 +4738,17 @@ function schoolGrade(score,total){const r=total?score/total:0;return r>=0.85?5:r
 function renderSchool(el,p){
   const v=st(p),hist=v.school||[],skills=tSkills(p);
   const ready=hist.length>=3&&hist.slice(0,3).every(x=>x.grade===5);
-  const freshN=freshOf(tTrain(p),p).length;
   const rows=hist.slice(0,5).map(x=>`<li>${new Date(x.ts).toLocaleDateString('ru-RU')}: <span class="v30g g${x.grade}">${x.grade}</span> ${x.score}/${x.total}</li>`).join('');
   const cards=arr=>arr.map(s=>skillCard(s,p,{primary:'trainer',primaryLabel:'Тренировать'})).join('');
   el.innerHTML=`${resumeCard()}
   <div class="modebox"><h2>🚀 Школа на шаг вперёд</h2>
-  <p class="v30muted">Школьная программа 5 класса, но чуть сложнее, чем в учебнике, и темы 6 класса (метка 🚀). Задачи здесь не олимпиадные: цель — решать уверенно, получать пятёрки и видеть, что умеешь больше, чем проходят в классе. С этой уверенностью проще браться за олимпиадные задачи.</p>
+  <p class="v30muted">Школьная программа 5 класса (учебник Виленкина) и темы 6 класса на вырост (метка 🚀). Все задачи можно решать бесконечно — числа и сюжеты генерируются заново, поэтому выучить ответ по памяти нельзя.</p>
+  ${dailyTrainingCard(p)}
   ${ready?`<div class="guided"><span class="sessionBadge">ТЫ ГОТОВ(А)</span><h3>🏆 Три пятёрки подряд!</h3><p>Школьные задачи получаются уверенно. Попробуй олимпиадную ветку: там сложность растёт постепенно.</p><div class="v30row"><button class="v30btn" data-v30="track" data-track="olymp">Перейти к олимпиаде</button></div></div>`:''}
-  <div class="v30vgrid"><article class="v30vcard"><h3>📝 Контрольная</h3><p class="v30muted">8 задач из разных тем, 40 минут, без подсказок, как на настоящей контрольной. В конце — оценка. Новых задач в ветке: <b>${freshN}</b>.</p><div class="v30row"><button class="v30btn" data-v30="school" data-mode="test">📝 Писать контрольную</button><button class="v30btn ghost" data-v30="school" data-mode="practice">🧠 С подсказками</button></div></article>
+  <div class="v30vgrid"><article class="v30vcard"><h3>📝 Контрольная</h3><p class="v30muted">8 задач из разных тем, 40 минут, без подсказок, как на настоящей контрольной. В конце — оценка. Новых задач: <b>${GEN?'∞ (генератор)':freshOf(tTrain(p),p).length}</b>.</p><div class="v30row"><button class="v30btn" data-v30="school" data-mode="test">📝 Писать контрольную</button><button class="v30btn ghost" data-v30="school" data-mode="practice">🧠 С подсказками</button></div></article>
   <article class="v30vcard"><h3>🤖 Тренер</h3><p class="v30muted">Найдёт тему, где сейчас трудно, объяснит метод на примере и даст похожие задачи.</p><div class="v30row"><button class="v30btn" data-v30="go" data-to="adaptive">Открыть тренера</button></div></article></div>
   ${rows?`<h3>📜 Последние контрольные</h3><ul class="v30hist">${rows}</ul>`:''}
-  <h3>📘 Темы 5 класса</h3><div class="v30skills">${cards(skills.filter(s=>s.grade!==6))}</div>
+  <h3>📘 Темы 5 класса (Виленкин)</h3><div class="v30skills">${cards(skills.filter(s=>s.grade!==6))}</div>
   <h3>🚀 Опережение: темы 6 класса</h3><p class="v30muted small">Этого в 5 классе ещё не проходят. Каждая решённая задача здесь — шаг впереди класса.</p><div class="v30skills">${cards(skills.filter(s=>s.grade===6))}</div></div>`;
   bindActions(el);
 }
@@ -4409,32 +4822,55 @@ function openAlarm(){
   m.querySelectorAll('.v30chips').forEach(g=>g.querySelectorAll('.v30chip').forEach(b=>{b.onclick=()=>{g.querySelectorAll('.v30chip').forEach(x=>x.classList.remove('on'));b.classList.add('on')}}));
   $('v30AlStart').onclick=()=>startAlarm(+m.querySelector('#v30AlDur .on').dataset.val,+m.querySelector('#v30AlGoal .on').dataset.val);
 }
+function alarmLeft(a){
+  if(!a)return 0;
+  const t=a.pausedAt?a.pausedAt:now();
+  return Math.max(0,a.start+a.dur*60000+(a.pausedMs||0)-t);
+}
+function alarmElapsedMin(a){
+  if(!a)return 0;
+  const t=a.pausedAt?a.pausedAt:now();
+  const activeMs=Math.max(0,Math.min(t-a.start-(a.pausedMs||0),a.dur*60000));
+  return Math.round(activeMs/60000);
+}
 function startAlarm(dur,goal){
-  const p=P(),v=st(p);v.alarm={start:now(),dur,goal,c:{ind:0,ast:0,wrong:0},sk:{}};SAVE(p);
+  const p=P(),v=st(p);v.alarm={start:now(),dur,goal,pausedAt:null,pausedMs:0,c:{ind:0,ast:0,wrong:0},sk:{}};SAVE(p);
   unlockAudio();closeModal();renderPill();
   if(S)renderTrackBar();else window.showHome('adaptive');
+}
+function pauseAlarm(){
+  const p=P(),v=st(p),a=v.alarm;if(!a||a.pausedAt)return;
+  a.pausedAt=now();SAVE(p);renderPill();renderTrackBar();showAlarmPanel();
+}
+function resumeAlarm(){
+  const p=P(),v=st(p),a=v.alarm;if(!a||!a.pausedAt)return;
+  a.pausedMs=(a.pausedMs||0)+Math.max(0,now()-a.pausedAt);a.pausedAt=null;SAVE(p);
+  unlockAudio();closeModal();renderPill();renderTrackBar();
 }
 function renderPill(){
   const a=st(P()).alarm;let el=$('v30AlarmPill');document.body.classList.toggle('v30hasPill',!!a);
   if(!a){if(el)el.remove();return}
   if(!el){el=document.createElement('button');el.type='button';el.id='v30AlarmPill';el.className='v30pill';el.onclick=showAlarmPanel;document.body.appendChild(el)}
-  const left=Math.max(0,a.start+a.dur*60000-now()),ok=(a.c.ind||0)+(a.c.ast||0);
+  const left=alarmLeft(a),ok=(a.c.ind||0)+(a.c.ast||0),paused=!!a.pausedAt;
   const h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000),s=Math.floor(left%60000/1000);
-  el.innerHTML=`⏰ <b>${h?h+':'+String(m).padStart(2,'0'):m}:${String(s).padStart(2,'0')}</b> · ✓ ${ok} из ${a.goal}`;
-  el.classList.toggle('met',ok>=a.goal);
+  const clock=`${h?h+':'+String(m).padStart(2,'0'):m}:${String(s).padStart(2,'0')}`;
+  el.innerHTML=paused?`⏸️ <b>${clock}</b> · пауза · ✓ ${ok} из ${a.goal}`:`⏰ <b>${clock}</b> · ✓ ${ok} из ${a.goal}`;
+  el.classList.toggle('met',!paused&&ok>=a.goal);
+  el.classList.toggle('paused',paused);
 }
 function showAlarmPanel(){
   const a=st(P()).alarm;if(!a)return openAlarm();
-  const ok=(a.c.ind||0)+(a.c.ast||0),left=Math.max(0,a.start+a.dur*60000-now());
-  modal(`<h2>⏰ Идёт занятие</h2><p>Осталось <b>${fmtMin(left/1000)}</b>. Решено верно: <b>${ok} из ${a.goal}</b>${a.c.wrong?`, ошибок: ${a.c.wrong}`:''}.</p><div class="v30bar"><i style="width:${Math.min(100,Math.round(ok/a.goal*100))}%"></i></div>
-  <p class="v30muted small">${ok>=a.goal?'Цель уже выполнена! Можно решать дальше — всё засчитается.':'Решай в любой вкладке: тренер, темы, варианты, контрольные — всё засчитается.'}</p>
-  <div class="actions"><button type="button" class="v30btn" data-close>Продолжить занятие</button><button type="button" class="v30btn ghost" id="v30AlStop">Закончить досрочно</button></div>`);
+  const ok=(a.c.ind||0)+(a.c.ast||0),left=alarmLeft(a),paused=!!a.pausedAt;
+  modal(`<h2>${paused?'⏸️ Занятие на паузе':'⏰ Идёт занятие'}</h2><p>Осталось <b>${fmtMin(left/1000)}</b>. Решено верно: <b>${ok} из ${a.goal}</b>${a.c.wrong?`, ошибок: ${a.c.wrong}`:''}.</p><div class="v30bar"><i style="width:${Math.min(100,Math.round(ok/a.goal*100))}%"></i></div>
+  <p class="v30muted small">${paused?'Время остановлено — можно сделать перерыв и вернуться позже. Нажми «Продолжить», когда будешь готов(а).':(ok>=a.goal?'Цель уже выполнена! Можно решать дальше — всё засчитается.':'Решай в любой вкладке: тренер, темы, варианты, контрольные — всё засчитается.')}</p>
+  <div class="actions">${paused?'<button type="button" class="v30btn" id="v30AlResume">▶️ Продолжить</button>':'<button type="button" class="v30btn" data-close>Продолжить занятие</button><button type="button" class="v30btn ghost" id="v30AlPause">⏸️ Пауза</button>'}<button type="button" class="v30btn ghost" id="v30AlStop">Закончить досрочно</button></div>`);
+  const pb=$('v30AlPause');if(pb)pb.onclick=pauseAlarm;
+  const rb=$('v30AlResume');if(rb)rb.onclick=resumeAlarm;
   $('v30AlStop').onclick=()=>{if(confirm('Закончить занятие раньше времени?'))ringAlarm({early:true})};
 }
 function finishAlarm(early){
   const p=P(),v=st(p),a=v.alarm;if(!a)return null;
-  const end=Math.min(now(),a.start+a.dur*60000);
-  const rec={ts:a.start,dur:a.dur,min:Math.round((end-a.start)/60000),goal:a.goal,ind:a.c.ind||0,ast:a.c.ast||0,wrong:a.c.wrong||0,sk:a.sk||{},early:!!early};
+  const rec={ts:a.start,dur:a.dur,min:alarmElapsedMin(a),goal:a.goal,ind:a.c.ind||0,ast:a.c.ast||0,wrong:a.c.wrong||0,sk:a.sk||{},early:!!early};
   rec.met=rec.ind+rec.ast>=rec.goal;
   v.alarms=Array.isArray(v.alarms)?v.alarms:[];v.alarms.unshift(rec);v.alarms=v.alarms.slice(0,60);v.alarm=null;SAVE(p);
   return rec;
@@ -4476,12 +4912,13 @@ function speak(text){
 }
 function alarmTick(){
   const a=st(P()).alarm;if(!a){renderPill();return}
-  if(now()>=a.start+a.dur*60000)return ringAlarm({});
+  if(a.pausedAt){renderPill();return}
+  if(alarmLeft(a)<=0)return ringAlarm({});
   renderPill();
 }
 function startAlarmLoop(){
   const a=st(P()).alarm;
-  if(a&&now()>=a.start+a.dur*60000)ringAlarm({silent:true});else renderPill();
+  if(a&&!a.pausedAt&&alarmLeft(a)<=0)ringAlarm({silent:true});else renderPill();
   if(!alarmLoop)alarmLoop=setInterval(alarmTick,1000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')alarmTick()});
 }
@@ -4504,7 +4941,7 @@ function selfTest(){
   for(let n=1;n<=VARIANT_COUNT;n++){const v=variantTasks(n);if(v.length!==VARIANT_SIZE)out.push('вариант '+n+': '+v.length+' задач');if(new Set(v.map(t=>t.skill)).size<7)out.push('вариант '+n+': мало разных навыков')}
   for(const t of TASKS){if((t.type==='choice'||t.type==='multi')&&!(t.options||[]).length)out.push('нет вариантов ответа '+t.id);if(t.type==='choice'&&!t.options.includes(t.answer))out.push('ответа нет среди вариантов '+t.id);if(t.type==='multi'&&!t.answer.split(';').every(a=>t.options.includes(a)))out.push('ответа нет среди вариантов '+t.id);if(t.type==='match'&&(t.answer.split('|').length!==t.rows.length||!t.answer.split('|').every(a=>t.options.includes(a))))out.push('сопоставление '+t.id)}
   if(DIAG.length!==10)out.push('диагностика: '+DIAG.length);
-  for(const s of SKILLS){const n=TRAIN.filter(t=>t.skill===s.id).length;if(n<9)out.push('мало задач в навыке '+s.id+': '+n);for(const ex of s.lesson.examples)if(texts.has(norm(ex.text)))out.push('пример урока совпадает с задачей: '+s.id)}
+  for(const s of SKILLS){const n=TRAIN.filter(t=>t.skill===s.id).length;if(n<9&&!(GEN&&GEN.has(s.id)))out.push('мало задач в навыке '+s.id+': '+n);for(const ex of s.lesson.examples)if(texts.has(norm(ex.text)))out.push('пример урока совпадает с задачей: '+s.id)}
   if(dupId)out.push('дубли ID: '+dupId);if(dupText)out.push('дубли формулировок: '+dupText);
   return {ok:!out.length,problems:out,tasks:TASKS.length,train:TRAIN.length};
 }
