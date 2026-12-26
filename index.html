@@ -20,6 +20,9 @@
 <meta name="theme-color" content="#5857d8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Олимпиада 5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('zv-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;window.addEventListener('storage',function(e){if(e.key==='zv-theme'&&(e.newValue==='dark'||e.newValue==='light'))document.documentElement.dataset.theme=e.newValue})}catch(e){}</script>
 <style>
 :root{--bg:#f4f5f8;--card:#fff;--text:#18202a;--muted:#69727e;--a:#5857d8;--b:#dfe3e8;--ok:#147a43;--bad:#a52a2a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -2329,6 +2332,121 @@ body.v30hasPill{padding-bottom:64px}
 .v36av{display:flex;flex-wrap:wrap;gap:4px}
 .v36av button{border:1.5px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer}
 .v36av button.on{border-color:#4f46e5;background:#eef2ff}
+
+/* ===================================================================
+   Звездочёт: Жидкое стекло и внутреннее свечение (Математика)
+   =================================================================== */
+:root{
+  --zv-glass:linear-gradient(160deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,.58) 55%,rgba(244,246,255,.66) 100%);
+  --zv-sheen:radial-gradient(120% 70% at 0% 0%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 52%);
+  --zv-rim:inset 0 1px 0 rgba(255,255,255,.96),inset 0 0 0 1px rgba(255,255,255,.58),inset 0 -1px 0 rgba(47,164,255,.14);
+  --zv-glow:inset 0 0 28px rgba(255,255,255,.58),inset 0 -28px 46px -30px rgba(47,164,255,.36);
+  --zv-shadow:0 12px 30px rgba(45,60,160,.11),0 2px 6px rgba(45,60,160,.06);
+  --zv-blur:blur(18px) saturate(170%);
+}
+body{
+  font-family:"Nunito",ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:radial-gradient(1100px 640px at 0% -5%,#e5e0ff 0,transparent 55%),
+             radial-gradient(900px 560px at 100% 0%,#d7efff 0,transparent 55%),
+             linear-gradient(180deg,#f3f5ff 0%,#f7f9ff 100%);
+  background-attachment:fixed;color:#1d1b3a;
+}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(38% 30% at 84% 72%,rgba(110,190,255,.30),transparent 70%),
+    radial-gradient(34% 28% at 12% 76%,rgba(140,230,210,.22),transparent 70%),
+    radial-gradient(42% 34% at 52% 32%,rgba(165,145,255,.24),transparent 70%)}
+
+.modebox,.result,.task,.variant,.accountbar,.account-panel,.v30vcard,.v30skill,.v30lesson,.v30next,.v30modalbox,.guide-card,.v30trackcard,.v36child{
+  background:var(--zv-sheen),var(--zv-glass);
+  -webkit-backdrop-filter:var(--zv-blur);backdrop-filter:var(--zv-blur);
+  border:1px solid rgba(255,255,255,.80);
+  box-shadow:var(--zv-shadow),var(--zv-rim),var(--zv-glow);
+  border-radius:20px;
+}
+.v30focus,.v35daily{
+  background:var(--zv-sheen),linear-gradient(145deg,rgba(232,242,255,.86),rgba(243,238,255,.72));
+  -webkit-backdrop-filter:var(--zv-blur);backdrop-filter:var(--zv-blur);
+  border:1.5px solid rgba(130,170,255,.55);
+  box-shadow:var(--zv-shadow),var(--zv-rim),inset 0 -30px 50px -28px rgba(47,164,255,.42);
+  border-radius:22px;
+}
+.v30focus.ok{
+  background:var(--zv-sheen),linear-gradient(145deg,rgba(230,252,240,.88),rgba(240,250,255,.74));
+  border-color:rgba(52,211,153,.55);
+  box-shadow:var(--zv-shadow),var(--zv-rim),inset 0 -30px 50px -28px rgba(34,192,138,.40);
+}
+.v35tutor{
+  background:var(--zv-sheen),linear-gradient(155deg,rgba(238,242,255,.88),rgba(248,250,255,.76));
+  -webkit-backdrop-filter:var(--zv-blur);backdrop-filter:var(--zv-blur);
+  border:1.5px solid rgba(140,150,255,.55);
+  box-shadow:var(--zv-shadow),var(--zv-rim);
+}
+.v30stats>div,.v30mrow,.v35barwrap{
+  background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(242,245,255,.58));
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -10px 18px -12px rgba(88,87,216,.20);
+}
+.topbar{background:rgba(244,246,255,.72);-webkit-backdrop-filter:var(--zv-blur);backdrop-filter:var(--zv-blur);border-radius:16px;padding:10px 14px;border:1px solid rgba(255,255,255,.75);box-shadow:var(--zv-shadow)}
+.tab,.v30trk,.v30chip,.v30opt,.secondary,.account-btn,.v30btn.ghost,#v30Work .back{
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(242,240,255,.78));
+  border:1.5px solid rgba(255,255,255,.82);
+  box-shadow:0 4px 12px rgba(55,50,150,.09),inset 0 1px 0 #fff,inset 0 -4px 10px rgba(88,87,216,.14);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.tab:hover,.v30trk:hover,.v30opt:hover,.v30skill:hover,.v30vcard:hover,.v30trackcard:hover{transform:translateY(-2px)}
+.v30btn:not(.ghost),.finish,.tab.active,.v30trk.on,.v30chip.on,.account-btn.primary,#v30Work .check{
+  background:linear-gradient(180deg,#8b7dff,#5b54e8 55%,#473fd1);color:#fff;border-color:transparent;
+  box-shadow:0 8px 22px rgba(88,87,216,.38),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -5px 12px rgba(30,20,120,.32);
+}
+.v30pill{background:linear-gradient(180deg,#2c2578,#191452);box-shadow:0 8px 24px rgba(25,20,82,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* --- Ночная космическая тема (синхронизируется со Звездочётом) --- */
+:root[data-theme="dark"]{
+  --bg:#0c0a2a;--card:rgba(40,30,110,.5);--text:#f3f0ff;--muted:#b9b1e3;--b:rgba(190,170,255,.26);--a:#8b7dff;
+  --zv-glass:linear-gradient(160deg,rgba(78,60,190,.42) 0%,rgba(36,26,104,.48) 55%,rgba(22,16,70,.58) 100%);
+  --zv-sheen:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.14) 0,rgba(255,255,255,0) 50%);
+  --zv-rim:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(185,162,255,.28);
+  --zv-glow:inset 0 0 40px rgba(80,170,255,.18),inset 0 -40px 70px -40px rgba(60,170,255,.40);
+  --zv-shadow:0 0 0 1px rgba(150,120,255,.25),0 0 28px rgba(100,140,255,.26),0 18px 40px rgba(5,2,30,.55);
+}
+html[data-theme="dark"]{background:#0c0a2a}
+[data-theme="dark"] body{color:var(--text);background:
+  radial-gradient(900px 600px at 8% -5%,rgba(124,80,255,.45) 0,transparent 60%),
+  radial-gradient(800px 520px at 105% 10%,rgba(40,140,255,.35) 0,transparent 60%),
+  radial-gradient(700px 500px at 70% 110%,rgba(220,70,200,.24) 0,transparent 60%),
+  linear-gradient(180deg,#120d3a,#0a0824);background-attachment:fixed}
+[data-theme="dark"] body::before{opacity:.7;background-image:
+  radial-gradient(1.4px 1.4px at 20px 30px,#fff,transparent),
+  radial-gradient(1px 1px at 120px 80px,#cfc4ff,transparent),
+  radial-gradient(1.6px 1.6px at 200px 160px,#fff,transparent),
+  radial-gradient(1px 1px at 60px 200px,#a9d8ff,transparent);
+  background-size:240px 240px}
+[data-theme="dark"] .modebox,[data-theme="dark"] .result,[data-theme="dark"] .task,[data-theme="dark"] .variant,[data-theme="dark"] .accountbar,[data-theme="dark"] .account-panel,[data-theme="dark"] .v30vcard,[data-theme="dark"] .v30skill,[data-theme="dark"] .v30lesson,[data-theme="dark"] .v30next,[data-theme="dark"] .v30modalbox,[data-theme="dark"] .guide-card,[data-theme="dark"] .v30trackcard,[data-theme="dark"] .v36child{
+  border-color:rgba(160,180,255,.34);color:var(--text)}
+[data-theme="dark"] .v30focus,[data-theme="dark"] .v35daily,[data-theme="dark"] .v35tutor,[data-theme="dark"] .v30trackpick{
+  background:var(--zv-sheen),linear-gradient(150deg,rgba(56,78,195,.46),rgba(28,22,92,.62));
+  border-color:rgba(120,180,255,.48);color:var(--text)}
+[data-theme="dark"] .role-pill,[data-theme="dark"] .badge{background:rgba(140,120,255,.32);color:#f3f0ff;border:1px solid rgba(190,170,255,.35)}
+[data-theme="dark"] .v30stats>div,[data-theme="dark"] .v30mrow,[data-theme="dark"] .v35barwrap,[data-theme="dark"] .v30example,[data-theme="dark"] .v30method,[data-theme="dark"] .v30why,[data-theme="dark"] .v30explain,[data-theme="dark"] .v30exText,[data-theme="dark"] .v30exSteps li{
+  background:rgba(255,255,255,.07);border-color:rgba(190,170,255,.22);color:var(--text)}
+[data-theme="dark"] .topbar{background:rgba(24,18,76,.82);border-color:rgba(190,170,255,.28)}
+[data-theme="dark"] .tab,[data-theme="dark"] .v30trk,[data-theme="dark"] .v30chip,[data-theme="dark"] .v30opt,[data-theme="dark"] .secondary,[data-theme="dark"] .account-btn,[data-theme="dark"] .v30btn.ghost,[data-theme="dark"] #v30Work .back,[data-theme="dark"] .v35step{
+  color:var(--text);background:linear-gradient(180deg,rgba(82,64,185,.48),rgba(38,28,108,.62));
+  border-color:rgba(190,170,255,.36);box-shadow:0 4px 14px rgba(5,2,30,.45),inset 0 1px 0 rgba(255,255,255,.22)}
+[data-theme="dark"] .v30trackcard span,[data-theme="dark"] .v35barcap{color:var(--muted)}
+[data-theme="dark"] .v35msg.tutor{background:rgba(110,90,230,.36);color:#f3f0ff}
+[data-theme="dark"] .v35msg.kid{background:rgba(47,164,255,.34);color:#e6f6ff}
+[data-theme="dark"] .v35excard{background:rgba(130,90,20,.38);border-color:rgba(255,200,80,.45);color:#fff6d6}
+[data-theme="dark"] .v30resume,[data-theme="dark"] .v30mistake,[data-theme="dark"] .hintbox{background:rgba(130,90,20,.35);border-color:rgba(255,200,80,.42);color:#fff6d6}
+[data-theme="dark"] .v30review{background:rgba(160,40,55,.32);border-color:rgba(255,120,130,.4);color:#ffdde2}
+[data-theme="dark"] .v30vgood,[data-theme="dark"] .v35explainbox,[data-theme="dark"] #v30Work .feedback.correct{background:rgba(24,130,85,.3);border-color:rgba(80,220,150,.4);color:#c7f9de}
+[data-theme="dark"] .v30vweak,[data-theme="dark"] #v30Work .feedback.incorrect{background:rgba(150,40,55,.32);border-color:rgba(255,120,130,.4);color:#ffd6dc}
+[data-theme="dark"] input,[data-theme="dark"] textarea,[data-theme="dark"] select{
+  background:rgba(22,16,70,.78);color:var(--text);border-color:rgba(190,170,255,.4)}
+[data-theme="dark"] .timer,[data-theme="dark"] .navdot{background:rgba(42,32,115,.7);color:var(--text);border-color:rgba(190,170,255,.35)}
+[data-theme="dark"] .v30praise{color:#c9beff}
+@media (max-width:760px){:root{--zv-blur:blur(10px) saturate(150%)}}
 </style>
 <script id="v30-bank">
 /* ============================================================
